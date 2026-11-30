@@ -413,6 +413,101 @@ test('16. Doubled and Redoubled Contract Scoring (calculateScore)', () => {
   assert.equal(scoreDefeated.undertricks, 1);
 });
 
+test('17. Neural Network Card Play Model Integration (ONNX)', async () => {
+  const hand = [
+    { id: 'SA', suit: 'S', rank: 14, name: 'A' },
+    { id: 'SK', suit: 'S', rank: 13, name: 'K' },
+    { id: 'H10', suit: 'H', rank: 10, name: '10' },
+    { id: 'C2', suit: 'C', rank: 2, name: '2' }
+  ];
+
+  const dummyHand = [
+    { id: 'SQ', suit: 'S', rank: 12, name: 'Q' },
+    { id: 'H2', suit: 'H', rank: 2, name: '2' }
+  ];
+
+  const contract = {
+    bid: '4S',
+    level: 4,
+    suit: 'S',
+    multiplier: 1,
+    declarer: 'S',
+    dummy: 'N',
+    openingLeader: 'W'
+  };
+
+  // Test opening lead / leading a trick with neural model
+  const leadPlay = await generateBotPlay(
+    hand,
+    [],
+    null,
+    'S',
+    dummyHand,
+    false,
+    {
+      playerSeat: 'W',
+      dummySeat: 'N',
+      declarer: 'S',
+      contract
+    }
+  );
+
+  assert.ok(leadPlay, 'Model must return a card to lead');
+  assert.ok(hand.some(c => c.id === leadPlay.id), 'Lead card must come from the hand');
+
+  // Test following suit constraint with neural model
+  const currentTrickWithClub = [
+    { seat: 'S', card: { id: 'C9', suit: 'C', rank: 9, name: '9' } }
+  ];
+
+  const followPlay = await generateBotPlay(
+    hand,
+    currentTrickWithClub,
+    'C',
+    'S',
+    dummyHand,
+    false,
+    {
+      playerSeat: 'W',
+      dummySeat: 'N',
+      declarer: 'S',
+      contract
+    }
+  );
+
+  assert.ok(followPlay, 'Model must return a card when following');
+  assert.equal(followPlay.suit, 'C', 'Must follow suit when holding cards in led suit (C2)');
+  assert.equal(followPlay.id, 'C2', 'Must play C2');
+});
+
+test('18. State Encoding & Feature Dimensions for Card Play Model', async () => {
+  const { encodeState, computeLegalMask } = await import('../server/cardPlayModel.js');
+
+  const hand = [
+    { id: 'SA', suit: 'S', rank: 14, name: 'A' },
+    { id: 'C2', suit: 'C', rank: 2, name: '2' }
+  ];
+
+  const stateVec = encodeState({
+    playerSeat: 'W',
+    playerHand: hand,
+    dummySeat: 'N',
+    dummyHand: [],
+    currentTrick: [],
+    pastCards: [],
+    contract: { suit: 'NT', level: 3, declarer: 'S', multiplier: 1 }
+  });
+
+  assert.equal(stateVec.length, 334, 'State feature vector must have exactly 334 elements');
+
+  const maskVec = computeLegalMask(hand, 'S');
+  assert.equal(maskVec.length, 52, 'Legal mask vector must have exactly 52 elements');
+  // Card SA is index 51 (3 * 13 + 12)
+  assert.equal(maskVec[51], 1.0, 'SA must be legal when S is led');
+  // Card C2 is index 0 (0 * 13 + 0)
+  assert.equal(maskVec[0], 0.0, 'C2 must be illegal when player holds S');
+});
+
 after(() => {
   closeBiddingDaemon();
 });

@@ -13,6 +13,7 @@ import {
 } from './gameEngine.js';
 
 import { getSaycBotBid, getSaycBotBidSync } from './biddingClient.js';
+import { predictModelPlay } from './cardPlayModel.js';
 
 function getSuitLengths(hand) {
   const lengths = { S: 0, H: 0, D: 0, C: 0 };
@@ -141,7 +142,8 @@ export function generateBotBid(hand, biddingHistory, botSeat, dealer = 'N', vuln
   return result.bid;
 }
 
-export function generateBotPlay(hand, currentTrick, ledSuit, trumpSuit, dummyHand, isDeclarerControl) {
+// Heuristic fallback for card play
+export function generateBotPlayFallback(hand, currentTrick = [], ledSuit = null, trumpSuit = 'NT', dummyHand = [], isDeclarerControl = false) {
   const legalPlays = getLegalPlays(hand, currentTrick, ledSuit);
   if (legalPlays.length === 0) return null;
 
@@ -170,4 +172,49 @@ export function generateBotPlay(hand, currentTrick, ledSuit, trumpSuit, dummyHan
 
   const sortedOther = [...legalPlays].sort((a, b) => a.rank - b.rank);
   return sortedOther[0];
+}
+
+export function generateBotPlaySync(hand, currentTrick, ledSuit, trumpSuit, dummyHand, isDeclarerControl) {
+  return generateBotPlayFallback(hand, currentTrick, ledSuit, trumpSuit, dummyHand, isDeclarerControl);
+}
+
+/**
+ * Primary bot play generator.
+ * Evaluates the board with the trained ONNX neural network model,
+ * falling back to rule-based heuristics if the model is unavailable or inference fails.
+ */
+export async function generateBotPlay(
+  hand,
+  currentTrick = [],
+  ledSuit = null,
+  trumpSuit = 'NT',
+  dummyHand = [],
+  isDeclarerControl = false,
+  context = {}
+) {
+  const legalPlays = getLegalPlays(hand, currentTrick, ledSuit);
+  if (!legalPlays || legalPlays.length === 0) return null;
+
+  try {
+    const modelPrediction = await predictModelPlay(
+      hand,
+      currentTrick,
+      ledSuit,
+      trumpSuit,
+      dummyHand,
+      context
+    );
+
+    if (modelPrediction && modelPrediction.card) {
+      // Ensure predicted card is strictly within legal plays
+      const isLegal = legalPlays.some(c => c.id === modelPrediction.card.id);
+      if (isLegal) {
+        return modelPrediction.card;
+      }
+    }
+  } catch (err) {
+    console.warn('[ai.js] ONNX card play prediction failed, using fallback:', err.message);
+  }
+
+  return generateBotPlayFallback(hand, currentTrick, ledSuit, trumpSuit, dummyHand, isDeclarerControl);
 }

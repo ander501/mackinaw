@@ -23,6 +23,7 @@ import {
 } from './gameEngine.js';
 
 import { generateBotBid, generateBotBidDetailed, generateBotPlay } from './ai.js';
+import { getInferenceSession } from './cardPlayModel.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -231,13 +232,22 @@ function handleBotTurns(roomId) {
       const handToPlay = freshRoom.hands[currentSeat];
       const dummyHand = freshRoom.hands[dummy];
 
-      const botPlayCard = generateBotPlay(
+      const botPlayCard = await generateBotPlay(
         handToPlay,
         freshRoom.currentTrick,
         freshRoom.ledSuit,
         freshRoom.contract.suit,
         dummyHand,
-        currentSeat === declarer
+        currentSeat === declarer,
+        {
+          playerSeat: currentSeat,
+          dummySeat: dummy,
+          declarer: declarer,
+          contract: freshRoom.contract,
+          trickHistory: freshRoom.trickHistory,
+          tricksWon: freshRoom.tricksWon,
+          rubberScore: freshRoom.rubberScore
+        }
       );
 
       if (botPlayCard) {
@@ -572,4 +582,5 @@ app.get('*', (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`Server listening on http://localhost:${PORT}`);
+  getInferenceSession();
 });
