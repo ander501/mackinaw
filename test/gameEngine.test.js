@@ -18,6 +18,7 @@ import {
   evaluateAuction,
   getLegalPlays,
   determineTrickWinner,
+  calculateHonors,
   calculateScore
 } from '../server/gameEngine.js';
 
@@ -543,6 +544,138 @@ test('19. Clone & Reconstruct Initial Hands for Hand Replay', () => {
       `Reconstructed hand for ${seat} must match original dealt hand`
     );
   }
+});
+
+test('20. Suit Ordering: Trump on Left with Alternating Colors', async () => {
+  const { getSuitOrdering, sortCardsBySuitOrder } = await import('../src/engine/bridgeLogic.js');
+
+  const isRed = (s) => s === 'H' || s === 'D';
+  const checkAlternating = (order, label) => {
+    assert.equal(order.length, 4, `${label}: must contain 4 suits`);
+    assert.equal(new Set(order).size, 4, `${label}: suits must be unique`);
+    for (let i = 0; i < 3; i++) {
+      assert.notEqual(isRed(order[i]), isRed(order[i + 1]), `${label}: adjacent suits ${order[i]}/${order[i + 1]} must alternate colors`);
+    }
+  };
+
+  for (const trump of ['S', 'H', 'D', 'C']) {
+    const order = getSuitOrdering(trump);
+    assert.equal(order[0], trump, `Trump ${trump} must be first (leftmost)`);
+    checkAlternating(order, `trump=${trump}`);
+  }
+
+  checkAlternating(getSuitOrdering('NT'), 'trump=NT');
+
+  const sampleHand = [
+    { id: 'S2', suit: 'S', rank: 2 },
+    { id: 'SA', suit: 'S', rank: 14 },
+    { id: 'H10', suit: 'H', rank: 10 },
+    { id: 'DK', suit: 'D', rank: 13 },
+    { id: 'D5', suit: 'D', rank: 5 },
+    { id: 'C9', suit: 'C', rank: 9 }
+  ];
+
+  const sortedForDiamonds = sortCardsBySuitOrder(sampleHand, 'D');
+  assert.deepEqual(
+    sortedForDiamonds.map((c) => c.id),
+    ['DK', 'D5', 'SA', 'S2', 'H10', 'C9'],
+    'Declarer hand for diamond trump must place diamonds first, descending ranks, alternating suit colors'
+  );
+
+  const sortedForClubs = sortCardsBySuitOrder(sampleHand, 'C');
+  assert.deepEqual(
+    sortedForClubs.map((c) => c.id),
+    ['C9', 'H10', 'SA', 'S2', 'DK', 'D5'],
+    'Declarer hand for club trump must place clubs first, descending ranks, alternating suit colors'
+  );
+});
+
+test('21. Rubber Bridge Honours Scoring (4/5 Trump Honours & 4 Aces in NT)', () => {
+  const card = (suit, rank) => ({ id: `${suit}${rank}`, suit, rank });
+
+  // 1) 4 of 5 trump honours in South's hand (NS declarer makes 4S)
+  const fourHonorsHands = {
+    N: [card('S', 10)],
+    E: [card('C', 2)],
+    S: [card('S', 14), card('S', 13), card('S', 12), card('S', 11)],
+    W: [card('D', 2)]
+  };
+  const fourHonors = calculateHonors(fourHonorsHands, 'S');
+  assert.deepEqual(fourHonors, {
+    seat: 'S',
+    team: 'NS',
+    count: 4,
+    type: 'FOUR_TRUMP_HONORS',
+    points: 100
+  });
+
+  const contract4S = { bid: '4S', level: 4, suit: 'S', multiplier: 1, declarer: 'S', team: 'NS' };
+  const scoreMadeFourHonors = calculateScore(contract4S, 10, false, fourHonorsHands);
+  assert.equal(scoreMadeFourHonors.belowLine, 120);
+  assert.equal(scoreMadeFourHonors.aboveLineByTeam.NS, 100);
+  assert.equal(scoreMadeFourHonors.aboveLineByTeam.EW, 0);
+  assert.equal(scoreMadeFourHonors.pointsDeclarer, 220);
+
+  // 2) All 5 trump honours in East's hand (defender) even when NS makes 4H + 1 overtrick
+  const fiveHonorsHands = {
+    N: [card('H', 2)],
+    E: [card('H', 14), card('H', 13), card('H', 12), card('H', 11), card('H', 10)],
+    S: [card('H', 3)],
+    W: [card('H', 4)]
+  };
+  const contract4H = { bid: '4H', level: 4, suit: 'H', multiplier: 1, declarer: 'S', team: 'NS' };
+  const scoreDefFiveHonors = calculateScore(contract4H, 11, false, fiveHonorsHands);
+  assert.equal(scoreDefFiveHonors.belowLine, 120);
+  assert.equal(scoreDefFiveHonors.aboveLineByTeam.NS, 30, 'NS gets overtrick above line');
+  assert.equal(scoreDefFiveHonors.aboveLineByTeam.EW, 150, 'EW gets 150 above line for all 5 trump honours');
+  assert.equal(scoreDefFiveHonors.pointsDeclarer, 150);
+  assert.equal(scoreDefFiveHonors.pointsDefenders, 150);
+
+  // 3) Declarer holds 4 trump honours on a defeated contract (credits NS honours & EW undertricks separately)
+  const scoreDefeatedWithHonors = calculateScore(contract4S, 8, false, fourHonorsHands);
+  assert.equal(scoreDefeatedWithHonors.isMade, false);
+  assert.equal(scoreDefeatedWithHonors.aboveLineByTeam.NS, 100, 'NS keeps honours bonus even when set');
+  assert.equal(scoreDefeatedWithHonors.aboveLineByTeam.EW, 100, 'EW gets 2 undertricks penalty');
+  assert.equal(scoreDefeatedWithHonors.pointsDeclarer, 100);
+  assert.equal(scoreDefeatedWithHonors.pointsDefenders, 100);
+
+  // 4) All 4 Aces in one hand in NT (150 above line)
+  const fourAcesHands = {
+    N: [card('S', 2)],
+    E: [card('H', 2)],
+    S: [card('C', 2)],
+    W: [card('S', 14), card('H', 14), card('D', 14), card('C', 14)]
+  };
+  const fourAces = calculateHonors(fourAcesHands, 'NT');
+  assert.deepEqual(fourAces, {
+    seat: 'W',
+    team: 'EW',
+    count: 4,
+    type: 'FOUR_ACES_NT',
+    points: 150
+  });
+  const contract3NT = { bid: '3NT', level: 3, suit: 'NT', multiplier: 1, declarer: 'S', team: 'NS' };
+  const score3NT = calculateScore(contract3NT, 9, false, fourAcesHands);
+  assert.equal(score3NT.belowLine, 100);
+  assert.equal(score3NT.aboveLineByTeam.NS, 0);
+  assert.equal(score3NT.aboveLineByTeam.EW, 150);
+
+  // 5) Split honours (3 in N, 2 in S) or 3 aces in NT -> no bonus
+  const splitHonorsHands = {
+    N: [card('S', 14), card('S', 13), card('S', 12)],
+    E: [card('C', 2)],
+    S: [card('S', 11), card('S', 10)],
+    W: [card('D', 2)]
+  };
+  assert.equal(calculateHonors(splitHonorsHands, 'S'), null);
+
+  const threeAcesHands = {
+    N: [card('C', 14)],
+    E: [card('H', 2)],
+    S: [card('C', 2)],
+    W: [card('S', 14), card('H', 14), card('D', 14)]
+  };
+  assert.equal(calculateHonors(threeAcesHands, 'NT'), null);
 });
 
 after(() => {

@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Mackinaw Bridge Spade Favicon">
+  <defs>
+    <!-- Classic wide-bellied spade stencil so the suspension span has room to breathe -->
+    <path id="spade-shape" d="
+      M 32 3
+      C 32 3, 55 20, 56 35
+      C 56.6 44, 48.5 49, 41 47
+      C 37.8 46.1, 35.6 44.3, 34.4 42.3
+      C 34.7 48.5, 36.8 54.5, 42.5 59.5
+      L 21.5 59.5
+      C 27.2 54.5, 29.3 48.5, 29.6 42.3
+      C 28.4 44.3, 26.2 46.1, 23 47
+      C 15.5 49, 7.4 44, 8 35
+      C 9 20, 32 3, 32 3 Z
+    " />
+
+    <clipPath id="spade-clip">
+      <use href="#spade-shape" />
+    </clipPath>
+
+    <!-- Straits twilight sky -->
+    <linearGradient id="sky-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a1626" />
+      <stop offset="48%" stop-color="#173d57" />
+      <stop offset="82%" stop-color="#2c6f82" />
+      <stop offset="100%" stop-color="#e5c158" />
+    </linearGradient>
+
+    <!-- Lake Huron / Michigan water -->
+    <linearGradient id="water-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#144b5e" />
+      <stop offset="35%" stop-color="#0c2d42" />
+      <stop offset="100%" stop-color="#071824" />
+    </linearGradient>
+
+    <!-- Warm sunset horizon halo behind the main span -->
+    <radialGradient id="horizon-glow" cx="50%" cy="68%" r="45%">
+      <stop offset="0%" stop-color="#f2d67d" stop-opacity="0.75" />
+      <stop offset="52%" stop-color="#e5c158" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#e5c158" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Subtle outer dark rim so gold edge stays crisp on light browser tabs -->
+  <use href="#spade-shape" fill="#0b131e" stroke="#0b131e" stroke-width="4.5" stroke-linejoin="round" />
+
+  <!-- Scene masked through the spade stencil -->
+  <g clip-path="url(#spade-clip)">
+    <!-- Sky -->
+    <rect x="0" y="0" width="64" height="39" fill="url(#sky-grad)" />
+    <rect x="0" y="0" width="64" height="39" fill="url(#horizon-glow)" />
+
+    <!-- Water -->
+    <rect x="0" y="38.5" width="64" height="26" fill="url(#water-grad)" />
+
+    <!-- Subtle golden water reflections clear of the spade stem -->
+    <rect x="24.5" y="40.2" width="15" height="0.9" rx="0.45" fill="#e5c158" opacity="0.52" />
+    <rect x="27" y="42.1" width="10" height="0.75" rx="0.375" fill="#e5c158" opacity="0.34" />
+    <rect x="29.5" y="43.9" width="5" height="0.65" rx="0.325" fill="#e5c158" opacity="0.22" />
+
+    <!-- Main suspension cables (iconic Mighty Mac ivory) -->
+    <path d="M 4 36.3 Q 14.5 34.4, 21.5 18.9" fill="none" stroke="#f8f4e8" stroke-width="1.55" stroke-linecap="round" />
+    <path d="M 21.5 18.9 Q 32 39.0, 42.5 18.9" fill="none" stroke="#f8f4e8" stroke-width="1.65" stroke-linecap="round" />
+    <path d="M 42.5 18.9 Q 49.5 34.4, 60 36.3" fill="none" stroke="#f8f4e8" stroke-width="1.55" stroke-linecap="round" />
+
+    <!-- Vertical suspender cables (spaced cleanly so they read crisp at small sizes) -->
+    <g stroke="#f8f4e8" stroke-width="0.65" opacity="0.75">
+      <!-- Left backspan -->
+      <line x1="12" y1="32.2" x2="12" y2="36.5" />
+      <line x1="16" y1="28.1" x2="16" y2="36.5" />
+      <!-- Center span -->
+      <line x1="25.2" y1="24.3" x2="25.2" y2="36.5" />
+      <line x1="28.6" y1="27.4" x2="28.6" y2="36.5" />
+      <line x1="32" y1="28.7" x2="32" y2="36.5" />
+      <line x1="35.4" y1="27.4" x2="35.4" y2="36.5" />
+      <line x1="38.8" y1="24.3" x2="38.8" y2="36.5" />
+      <!-- Right backspan -->
+      <line x1="48" y1="28.1" x2="48" y2="36.5" />
+      <line x1="52" y1="32.2" x2="52" y2="36.5" />
+    </g>
+
+    <!-- Twin Mackinaw Bridge towers (ivory steelwork with cross-bracing) -->
+    <g fill="#f8f4e8" stroke="#0b131e" stroke-width="0.25">
+      <!-- Left Tower centered at x=21.5 -->
+      <path d="M 19.4 39.2 L 20.1 18.6 L 21.1 18.6 L 20.8 39.2 Z" />
+      <path d="M 22.2 39.2 L 21.9 18.6 L 22.9 18.6 L 23.6 39.2 Z" />
+      <!-- Left Tower struts -->
+      <rect x="20.0" y="20.0" width="3.0" height="1.15" />
+      <rect x="19.9" y="24.9" width="3.2" height="1.1" />
+      <rect x="19.7" y="29.9" width="3.6" height="1.1" />
+
+      <!-- Right Tower centered at x=42.5 -->
+      <path d="M 40.4 39.2 L 41.1 18.6 L 42.1 18.6 L 41.8 39.2 Z" />
+      <path d="M 43.2 39.2 L 42.9 18.6 L 43.9 18.6 L 44.6 39.2 Z" />
+      <!-- Right Tower struts -->
+      <rect x="41.0" y="20.0" width="3.0" height="1.15" />
+      <rect x="40.9" y="24.9" width="3.2" height="1.1" />
+      <rect x="40.7" y="29.9" width="3.6" height="1.1" />
+    </g>
+
+    <!-- Classic Mackinaw Bridge road deck (muted teal-slate steel truss with ivory top edge) -->
+    <rect x="2" y="36.1" width="60" height="2.4" fill="#1b4d40" />
+    <line x1="2" y1="36.1" x2="62" y2="36.1" stroke="#f8f4e8" stroke-width="0.9" />
+    <line x1="2" y1="38.5" x2="62" y2="38.5" stroke="#0b131e" stroke-width="0.7" opacity="0.65" />
+
+    <!-- Waterline piers -->
+    <rect x="18.6" y="38.3" width="5.8" height="2.1" rx="0.4" fill="#d9d2bf" />
+    <rect x="39.6" y="38.3" width="5.8" height="2.1" rx="0.4" fill="#d9d2bf" />
+
+    <!-- Tower cap beacons -->
+    <circle cx="21.5" cy="17.6" r="0.75" fill="#e5c158" />
+    <circle cx="42.5" cy="17.6" r="0.75" fill="#e5c158" />
+  </g>
+
+  <!-- Crisp gold spade stencil border -->
+  <use href="#spade-shape" fill="none" stroke="#e5c158" stroke-width="2" stroke-linejoin="round" />
+</svg>

@@ -253,13 +253,63 @@ export function determineTrickWinner(trick, trumpSuit) {
   return winningPlay.seat;
 }
 
-export function calculateScore(contract, tricksWonDeclarer, isVulnerable) {
+export function calculateHonors(initialHands, trumpSuit) {
+  if (!initialHands || !trumpSuit) return null;
+
+  for (const seat of SEATS) {
+    const hand = initialHands[seat];
+    if (!Array.isArray(hand)) continue;
+
+    if (trumpSuit === 'NT') {
+      const aces = hand.filter(c => c.rank === 14).length;
+      if (aces === 4) {
+        return {
+          seat,
+          team: PARTNERSHIPS[seat],
+          count: 4,
+          type: 'FOUR_ACES_NT',
+          points: 150
+        };
+      }
+    } else if (SUITS.includes(trumpSuit)) {
+      const honorsCount = hand.filter(c => c.suit === trumpSuit && c.rank >= 10).length;
+      if (honorsCount === 5) {
+        return {
+          seat,
+          team: PARTNERSHIPS[seat],
+          count: 5,
+          type: 'ALL_5_TRUMP_HONORS',
+          points: 150
+        };
+      }
+      if (honorsCount === 4) {
+        return {
+          seat,
+          team: PARTNERSHIPS[seat],
+          count: 4,
+          type: 'FOUR_TRUMP_HONORS',
+          points: 100
+        };
+      }
+    }
+  }
+
+  return null;
+}
+
+export function calculateScore(contract, tricksWonDeclarer, isVulnerable, initialHands = null) {
   const { level, suit, multiplier, team } = contract;
   const target = 6 + level;
   const tricksMade = tricksWonDeclarer;
   const isMade = tricksMade >= target;
   const overtricks = tricksMade - target;
   const undertricks = target - tricksMade;
+
+  const honors = initialHands ? calculateHonors(initialHands, suit) : null;
+  const honorsByTeam = {
+    NS: honors && honors.team === 'NS' ? honors.points : 0,
+    EW: honors && honors.team === 'EW' ? honors.points : 0
+  };
 
   let trickPoints = 0;
   let overtrickPoints = 0;
@@ -298,14 +348,21 @@ export function calculateScore(contract, tricksWonDeclarer, isVulnerable) {
 
     const totalBelowLine = trickPoints;
     const totalAboveLine = overtrickPoints + insultBonus + slamBonus;
+    const aboveLineByTeam = {
+      NS: (team === 'NS' ? totalAboveLine : 0) + honorsByTeam.NS,
+      EW: (team === 'EW' ? totalAboveLine : 0) + honorsByTeam.EW
+    };
 
     return {
       team,
       isMade: true,
       belowLine: totalBelowLine,
       aboveLine: totalAboveLine,
-      pointsDeclarer: totalBelowLine + totalAboveLine,
-      pointsDefenders: 0,
+      aboveLineByTeam,
+      honors,
+      honorsByTeam,
+      pointsDeclarer: totalBelowLine + totalAboveLine + honorsByTeam[team],
+      pointsDefenders: honorsByTeam[OPPONENTS[team]],
       overtricks,
       undertricks: 0
     };
@@ -343,13 +400,21 @@ export function calculateScore(contract, tricksWonDeclarer, isVulnerable) {
       undertrickPenalties = doubledPen * 2;
     }
 
+    const aboveLineByTeam = {
+      NS: (defTeam === 'NS' ? undertrickPenalties : 0) + honorsByTeam.NS,
+      EW: (defTeam === 'EW' ? undertrickPenalties : 0) + honorsByTeam.EW
+    };
+
     return {
       team: defTeam,
       isMade: false,
       belowLine: 0,
       aboveLine: undertrickPenalties,
-      pointsDeclarer: 0,
-      pointsDefenders: undertrickPenalties,
+      aboveLineByTeam,
+      honors,
+      honorsByTeam,
+      pointsDeclarer: honorsByTeam[team],
+      pointsDefenders: undertrickPenalties + honorsByTeam[defTeam],
       overtricks: 0,
       undertricks
     };

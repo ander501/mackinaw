@@ -445,6 +445,7 @@ export default function Table({
                   legalPlays={canIPlayThisHand ? currentLegalCards : []}
                   onPlayCard={onPlayCard}
                   isDummyExposed={isDummy}
+                  isDeclarer={isDeclarerSeat}
                   seatKey={seatKey}
                   trumpSuit={trumpSuit}
                 />

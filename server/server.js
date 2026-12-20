@@ -360,7 +360,7 @@ function finishHand(room) {
   const tricksWonDeclarer = room.tricksWon[declarerTeam];
   const isVulnerable = room.rubberScore.vulnerable[declarerTeam];
 
-  const score = calculateScore(room.contract, tricksWonDeclarer, isVulnerable);
+  const score = calculateScore(room.contract, tricksWonDeclarer, isVulnerable, room.initialHands);
   const roundSummary = {
     contract: room.contract,
     tricksWon: room.tricksWon,
@@ -368,6 +368,16 @@ function finishHand(room) {
   };
 
   room.rubberScore.roundsHistory.push(roundSummary);
+
+  const honorsNote = score.honors
+    ? ` ${SEAT_NAMES[score.honors.seat]} held ${
+        score.honors.type === 'FOUR_ACES_NT'
+          ? 'all 4 aces'
+          : score.honors.type === 'ALL_5_TRUMP_HONORS'
+            ? 'all 5 trump honours'
+            : '4 trump honours'
+      } (+${score.honors.points} ${score.honors.team} above the line).`
+    : '';
 
   if (score.isMade) {
     room.rubberScore.belowLine[declarerTeam] += score.belowLine;
@@ -386,13 +396,13 @@ function finishHand(room) {
         const isSweep = room.rubberScore.gamesWon[defenderTeam] === 0;
         const rubberBonus = isSweep ? 700 : 500;
 
-        room.systemMessage = `RUBBER COMPLETED! ${declarerTeam} team won the Rubber with a ${rubberBonus} point bonus!`;
+        room.systemMessage = `RUBBER COMPLETED! ${declarerTeam} team won the Rubber with a ${rubberBonus} point bonus!${honorsNote}`;
         return;
       }
     }
   }
 
-  room.systemMessage = `Hand Finished! ${score.isMade ? 'Contract Made' : 'Contract Defeated'}. Score updated on Rubber Scorecard.`;
+  room.systemMessage = `Hand Finished! ${score.isMade ? 'Contract Made' : 'Contract Defeated'}.${honorsNote} Score updated on Rubber Scorecard.`;
 }
 
 function startNextHand(room) {

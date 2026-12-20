@@ -10,7 +10,10 @@ export default function Scorecard({ rubberScore }) {
   let ewAboveTotal = 0;
 
   roundsHistory.forEach(r => {
-    if (r.score.team === 'NS') {
+    if (r.score.aboveLineByTeam) {
+      nsAboveTotal += r.score.aboveLineByTeam.NS || 0;
+      ewAboveTotal += r.score.aboveLineByTeam.EW || 0;
+    } else if (r.score.team === 'NS') {
       nsAboveTotal += r.score.aboveLine;
     } else {
       ewAboveTotal += r.score.aboveLine;
@@ -70,13 +73,28 @@ export default function Scorecard({ rubberScore }) {
           <div style={{ color: '#64748b' }}>No hands finished yet in this rubber.</div>
         ) : (
           roundsHistory.map((r, i) => (
-            <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 0', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-              <span>Round {i + 1}: {r.contract.bid}{r.contract.multiplier === 2 ? ' (X)' : r.contract.multiplier === 4 ? ' (XX)' : ''} ({r.contract.declarer})</span>
-              <span style={{ color: r.score.isMade ? '#10b981' : '#ef4444', fontWeight: '700' }}>
-                {r.score.isMade
-                  ? `Made${r.score.overtricks > 0 ? ` +${r.score.overtricks}` : ''} (+${r.score.belowLine + r.score.aboveLine})`
-                  : `Down -${r.score.undertricks ?? 0} (-${r.score.aboveLine})`}
-              </span>
+            <div key={i} style={{ padding: '3px 0', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>Round {i + 1}: {r.contract.bid}{r.contract.multiplier === 2 ? ' (X)' : r.contract.multiplier === 4 ? ' (XX)' : ''} ({r.contract.declarer})</span>
+                <span style={{ color: r.score.isMade ? '#10b981' : '#ef4444', fontWeight: '700' }}>
+                  {r.score.isMade
+                    ? `Made${r.score.overtricks > 0 ? ` +${r.score.overtricks}` : ''} (+${r.score.belowLine + r.score.aboveLine})`
+                    : `Down -${r.score.undertricks ?? 0} (-${r.score.aboveLine})`}
+                </span>
+              </div>
+              {r.score.honors && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: '#e5c158', marginTop: '2px' }}>
+                  <span>
+                    Honours ({r.score.honors.seat}):{' '}
+                    {r.score.honors.type === 'FOUR_ACES_NT'
+                      ? '4 Aces in NT'
+                      : r.score.honors.type === 'ALL_5_TRUMP_HONORS'
+                        ? 'All 5 trump honours'
+                        : '4 trump honours'}
+                  </span>
+                  <span style={{ fontWeight: '700' }}>+{r.score.honors.points} ({r.score.honors.team})</span>
+                </div>
+              )}
             </div>
           ))
         )}

@@ -1,5 +1,6 @@
 // src/components/Hand.jsx
 import React from 'react';
+import { getSuitOrdering, sortCardsBySuitOrder } from '../engine/bridgeLogic';
 
 const SUIT_SYMBOLS = { C: '♣', D: '♦', H: '♥', S: '♠' };
 
@@ -19,52 +20,13 @@ function groupCardsBySuit(cards) {
   return groups;
 }
 
-function getSuitOrdering(trumpSuit, seatKey) {
-  const allSuits = ['S', 'H', 'D', 'C'];
-  const nonTrumps = allSuits.filter((s) => s !== trumpSuit);
-
-  // Alternating colors for non-trumps (e.g. if nonTrumps has S, H, D, C, alternate red/black)
-  let suitOrder = [];
-  if (trumpSuit && trumpSuit !== 'NT' && allSuits.includes(trumpSuit)) {
-    // Put Trump suit first
-    suitOrder.push(trumpSuit);
-
-    // Arrange remaining 3 suits in alternating colors
-    const reds = nonTrumps.filter((s) => s === 'H' || s === 'D');
-    const blacks = nonTrumps.filter((s) => s === 'S' || s === 'C');
-
-    const trumpIsRed = trumpSuit === 'H' || trumpSuit === 'D';
-    if (trumpIsRed) {
-      if (blacks.length > 0) suitOrder.push(blacks[0]);
-      if (reds.length > 0) suitOrder.push(reds[0]);
-      if (blacks.length > 1) suitOrder.push(blacks[1]);
-    } else {
-      if (reds.length > 0) suitOrder.push(reds[0]);
-      if (blacks.length > 0) suitOrder.push(blacks[0]);
-      if (reds.length > 1) suitOrder.push(reds[1]);
-    }
-  } else {
-    suitOrder = ['S', 'H', 'C', 'D']; // Alternating colors black, red, black, red
-  }
-
-  // Adjust direction so Trump is on Dummy's RIGHT:
-  // North facing South -> Right is West (left of screen). So Trump on Left (index 0).
-  // South facing North -> Right is East (right of screen). So reverse (Trump on Right).
-  // East facing West -> Right is North (top of screen). So Trump on Top.
-  // West facing East -> Right is South (bottom of screen). So reverse (Trump on Bottom).
-  if (seatKey === 'S' || seatKey === 'W') {
-    suitOrder.reverse();
-  }
-
-  return suitOrder;
-}
-
 export default function Hand({
   cards,
   isMyTurn,
   legalPlays = [],
   onPlayCard,
   isDummyExposed = false,
+  isDeclarer = false,
   seatKey = '',
   trumpSuit = null
 }) {
@@ -99,7 +61,7 @@ export default function Hand({
   // SPECIAL DUMMY EXPOSED LAYOUT: Distinct columns (N/S) or rows (E/W) per suit!
   if (isDummyExposed) {
     const suitGroups = groupCardsBySuit(cards);
-    const suitOrdering = getSuitOrdering(trumpSuit, seatKey);
+    const suitOrdering = getSuitOrdering(trumpSuit);
     const isVerticalLayout = seatKey === 'N' || seatKey === 'S';
 
     return (
@@ -173,10 +135,12 @@ export default function Hand({
     );
   }
 
-  // Standard player hand
+  // Standard player hand (declarer uses the same trump-left alternating-color suit order as dummy)
+  const displayCards = isDeclarer ? sortCardsBySuitOrder(cards, trumpSuit) : cards;
+
   return (
     <div className="hand-container">
-      {cards.map((card, idx) => {
+      {displayCards.map((card, idx) => {
         const isRed = card.suit === 'H' || card.suit === 'D';
         const isPlayable = isMyTurn && legalPlays.some((c) => c.id === card.id);
 

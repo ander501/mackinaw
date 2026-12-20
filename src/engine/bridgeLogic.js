@@ -49,3 +49,40 @@ export function isValidBid(bid, biddingHistory = [], playerSeat = null) {
   const lastValue = getBidValue(lastContractBid.bid);
   return newValue > lastValue;
 }
+
+export function getSuitOrdering(trumpSuit = null) {
+  const allSuits = ['S', 'H', 'D', 'C'];
+
+  if (trumpSuit && trumpSuit !== 'NT' && allSuits.includes(trumpSuit)) {
+    const nonTrumps = allSuits.filter((s) => s !== trumpSuit);
+    const reds = nonTrumps.filter((s) => s === 'H' || s === 'D');
+    const blacks = nonTrumps.filter((s) => s === 'S' || s === 'C');
+    const trumpIsRed = trumpSuit === 'H' || trumpSuit === 'D';
+
+    const suitOrder = [trumpSuit];
+    if (trumpIsRed) {
+      if (blacks.length > 0) suitOrder.push(blacks[0]);
+      if (reds.length > 0) suitOrder.push(reds[0]);
+      if (blacks.length > 1) suitOrder.push(blacks[1]);
+    } else {
+      if (reds.length > 0) suitOrder.push(reds[0]);
+      if (blacks.length > 0) suitOrder.push(blacks[0]);
+      if (reds.length > 1) suitOrder.push(reds[1]);
+    }
+    return suitOrder;
+  }
+
+  return ['S', 'H', 'C', 'D']; // Alternating colors: black, red, black, red
+}
+
+export function sortCardsBySuitOrder(cards, trumpSuit = null) {
+  if (!Array.isArray(cards)) return [];
+  const order = getSuitOrdering(trumpSuit);
+  const rankBySuit = Object.fromEntries(order.map((suit, idx) => [suit, idx]));
+
+  return [...cards].sort((a, b) => {
+    const suitDiff = (rankBySuit[a.suit] ?? 99) - (rankBySuit[b.suit] ?? 99);
+    if (suitDiff !== 0) return suitDiff;
+    return b.rank - a.rank;
+  });
+}
