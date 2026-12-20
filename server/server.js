@@ -14,6 +14,8 @@ import {
   PARTNERSHIPS,
   OPPONENTS,
   dealHands,
+  cloneHands,
+  reconstructInitialHands,
   nextSeat,
   isValidBid,
   evaluateAuction,
@@ -92,6 +94,7 @@ function createInitialRoomState(roomId) {
     currentTurn: 'N',
     gameState: 'BIDDING',
     hands,
+    initialHands: cloneHands(hands),
     biddingHistory: [],
     contract: null,
     currentTrick: [],
@@ -158,11 +161,19 @@ function sanitizeRoomStateForClient(room, socketId) {
     }
   }
 
+  const isRoundFinished = room.gameState === 'ROUND_OVER' || room.gameState === 'RUBBER_OVER';
+  const exposedInitialHands = isRoundFinished
+    ? (room.initialHands && SEATS.every(s => Array.isArray(room.initialHands[s]) && room.initialHands[s].length === 13)
+        ? room.initialHands
+        : reconstructInitialHands(room))
+    : null;
+
   return {
     ...room,
     mySeat,
     isSpectator,
-    hands: sanitizedHands
+    hands: sanitizedHands,
+    initialHands: exposedInitialHands
   };
 }
 
@@ -341,6 +352,9 @@ function processPlayCard(room, playerSeat, cardId) {
 
 function finishHand(room) {
   room.gameState = 'ROUND_OVER';
+  if (!room.initialHands || !SEATS.every(s => Array.isArray(room.initialHands[s]) && room.initialHands[s].length === 13)) {
+    room.initialHands = reconstructInitialHands(room);
+  }
   const declarerTeam = room.contract.team;
   const defenderTeam = OPPONENTS[declarerTeam];
   const tricksWonDeclarer = room.tricksWon[declarerTeam];
@@ -386,6 +400,7 @@ function startNextHand(room) {
   room.currentTurn = room.dealer;
   room.gameState = 'BIDDING';
   room.hands = dealHands();
+  room.initialHands = cloneHands(room.hands);
   room.biddingHistory = [];
   room.contract = null;
   room.currentTrick = [];

@@ -70,6 +70,47 @@ export function dealHands() {
   };
 }
 
+export function cloneHands(hands) {
+  const cloned = {};
+  for (const seat of SEATS) {
+    cloned[seat] = Array.isArray(hands?.[seat]) ? hands[seat].map(c => ({ ...c })) : [];
+  }
+  return cloned;
+}
+
+export function reconstructInitialHands(room) {
+  const rebuilt = { N: [], E: [], S: [], W: [] };
+  const seen = { N: new Set(), E: new Set(), S: new Set(), W: new Set() };
+
+  const addCard = (seat, card) => {
+    if (!SEATS.includes(seat) || !card || !card.id) return;
+    if (seen[seat].has(card.id)) return;
+    seen[seat].add(card.id);
+    rebuilt[seat].push({ ...card });
+  };
+
+  for (const seat of SEATS) {
+    if (Array.isArray(room?.hands?.[seat])) {
+      for (const card of room.hands[seat]) addCard(seat, card);
+    }
+  }
+  if (Array.isArray(room?.currentTrick)) {
+    for (const play of room.currentTrick) addCard(play.seat, play.card);
+  }
+  if (Array.isArray(room?.trickHistory)) {
+    for (const entry of room.trickHistory) {
+      if (Array.isArray(entry?.trick)) {
+        for (const play of entry.trick) addCard(play.seat, play.card);
+      }
+    }
+  }
+
+  for (const seat of SEATS) {
+    rebuilt[seat] = sortCards(rebuilt[seat]);
+  }
+  return rebuilt;
+}
+
 export function nextSeat(seat) {
   const index = SEATS.indexOf(seat);
   return SEATS[(index + 1) % 4];

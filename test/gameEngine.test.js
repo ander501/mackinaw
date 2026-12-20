@@ -11,6 +11,8 @@ import {
   sortCards,
   calculateHCP,
   dealHands,
+  cloneHands,
+  reconstructInitialHands,
   nextSeat,
   isValidBid,
   evaluateAuction,
@@ -506,6 +508,41 @@ test('18. State Encoding & Feature Dimensions for Card Play Model', async () => 
   assert.equal(maskVec[51], 1.0, 'SA must be legal when S is led');
   // Card C2 is index 0 (0 * 13 + 0)
   assert.equal(maskVec[0], 0.0, 'C2 must be illegal when player holds S');
+});
+
+test('19. Clone & Reconstruct Initial Hands for Hand Replay', () => {
+  const original = dealHands();
+  const snapshot = cloneHands(original);
+
+  // Mutating original hands (as play does) must not mutate snapshot
+  const trickHistory = [];
+  for (let t = 0; t < 13; t++) {
+    const trick = [];
+    for (const seat of ['N', 'E', 'S', 'W']) {
+      const card = original[seat].pop();
+      trick.push({ seat, card });
+    }
+    trickHistory.push({ trick, winner: 'N', ledSuit: trick[0].card.suit });
+  }
+
+  for (const seat of ['N', 'E', 'S', 'W']) {
+    assert.equal(original[seat].length, 0, 'All cards played out');
+    assert.equal(snapshot[seat].length, 13, 'Snapshot retains all 13 initial cards');
+  }
+
+  const reconstructed = reconstructInitialHands({
+    hands: original,
+    currentTrick: [],
+    trickHistory
+  });
+
+  for (const seat of ['N', 'E', 'S', 'W']) {
+    assert.deepEqual(
+      reconstructed[seat].map(c => c.id),
+      snapshot[seat].map(c => c.id),
+      `Reconstructed hand for ${seat} must match original dealt hand`
+    );
+  }
 });
 
 after(() => {
