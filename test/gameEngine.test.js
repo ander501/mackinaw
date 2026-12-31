@@ -678,6 +678,89 @@ test('21. Rubber Bridge Honours Scoring (4/5 Trump Honours & 4 Aces in NT)', () 
   assert.equal(calculateHonors(threeAcesHands, 'NT'), null);
 });
 
+test('22. SAYC Slam Bidding (RKCB 1430), Transfer/Stayman Follow-ups & Proper Seat Guards', () => {
+  const mk = (s, h, d, c) => {
+    const rmap = { A: 14, K: 13, Q: 12, J: 11, T: 10 };
+    const cards = [];
+    for (const [suit, str] of [['S', s], ['H', h], ['D', d], ['C', c]]) {
+      for (const ch of str) {
+        const rank = rmap[ch] || parseInt(ch, 10);
+        cards.push({ id: `${suit}${rank}`, suit, rank });
+      }
+    }
+    return cards;
+  };
+
+  // 1) RKCB 1430 response: 2 keycards + trump queen -> 5S (not Pass, not inverted 5H)
+  const rkcbResp = generateBotBidDetailedSync(
+    mk('AKQ2', '543', '543', '543'),
+    [
+      { seat: 'N', bid: '1S' }, { seat: 'E', bid: 'P' },
+      { seat: 'S', bid: '3S' }, { seat: 'W', bid: 'P' },
+      { seat: 'N', bid: '4NT' }, { seat: 'E', bid: 'P' }
+    ],
+    'S',
+    'N'
+  );
+  assert.equal(rkcbResp.bid, '5S', 'Responder must answer 4NT RKCB with 5S (2 keycards + Q)');
+
+  // 2) RKCB follow-up: 2 kc + Q + partner 5D (3 kc) = 5 kc -> 7S grand slam
+  const slamBid = generateBotBidDetailedSync(
+    mk('AKQ43', 'K32', 'KQ2', 'Q2'),
+    [
+      { seat: 'N', bid: '1S' }, { seat: 'E', bid: 'P' },
+      { seat: 'S', bid: '3S' }, { seat: 'W', bid: 'P' },
+      { seat: 'N', bid: '4NT' }, { seat: 'E', bid: 'P' },
+      { seat: 'S', bid: '5D' }, { seat: 'W', bid: 'P' }
+    ],
+    'N',
+    'N'
+  );
+  assert.equal(slamBid.bid, '7S', 'Opener must bid 7S with all 5 keycards and trump queen');
+
+  // 3) Opener completes Jacoby Transfer to Spades (2S instead of raising 2H to 3H)
+  const transferAccept = generateBotBidDetailedSync(
+    mk('K432', 'A54', 'KQ2', 'Q32'),
+    [
+      { seat: 'N', bid: '1NT' }, { seat: 'E', bid: 'P' },
+      { seat: 'S', bid: '2H' }, { seat: 'W', bid: 'P' }
+    ],
+    'N',
+    'N'
+  );
+  assert.equal(transferAccept.bid, '2S', '1NT opener must complete Jacoby Transfer to 2S');
+
+  // 4) Opener responds to Jacoby 2NT even after opponent double
+  const j2ntRebid = generateBotBidDetailedSync(
+    mk('K43', 'AQ543', 'KQ32', '2'),
+    [
+      { seat: 'W', bid: '1H' }, { seat: 'N', bid: 'P' },
+      { seat: 'E', bid: '2NT' }, { seat: 'S', bid: 'X' }
+    ],
+    'W',
+    'W'
+  );
+  assert.equal(j2ntRebid.bid, '3C', 'Opener must show club shortness after Jacoby 2NT');
+
+  // 5) Opponent opening 1H must NOT trigger Jacoby 2NT
+  const overOpp1H = generateBotBidDetailedSync(
+    mk('432', 'AKQ2', 'KQ32', '32'),
+    [{ seat: 'E', bid: '1H' }],
+    'S',
+    'E'
+  );
+  assert.notEqual(overOpp1H.bid, '2NT', 'Must not bid Jacoby 2NT over opponent opening');
+
+  // 6) 2nd seat opens after dealer Pass
+  const secondSeatOpen = generateBotBidDetailedSync(
+    mk('AKQ32', 'KQ2', '432', '32'),
+    [{ seat: 'N', bid: 'P' }],
+    'E',
+    'N'
+  );
+  assert.equal(secondSeatOpen.bid, '1S', '2nd seat must open 1S after dealer passes');
+});
+
 after(() => {
   closeBiddingDaemon();
 });

@@ -138,14 +138,16 @@ class ConventionCard:
             return False, ""
 
         # Check for Gerber
-        if (
-            self.is_enabled("gerber", "ace_asking")
-            and bid.token == "4C"
-            and any(
-                bid.token and "NT" in bid.token for bid in auction.bids
-            )  # Check for any NT bid
-        ):
-            return True, "gerber"
+        if self.is_enabled("gerber", "ace_asking") and bid.token == "4C":
+            bid_idx = next((i for i in range(len(auction.bids) - 1, -1, -1) if auction.bids[i] is bid), None)
+            prior_bids = auction.bids[:bid_idx] if bid_idx is not None else auction.bids
+            last_contract = None
+            for prev_bid in reversed(prior_bids):
+                if prev_bid.token and not prev_bid.is_double and not prev_bid.is_redouble:
+                    last_contract = prev_bid.token
+                    break
+            if last_contract and last_contract.endswith("NT"):
+                return True, "gerber"
 
         # Check for Blackwood/RKCB
         if bid.token == "4NT":
@@ -155,11 +157,8 @@ class ConventionCard:
             # Look for the last contract before this asking bid.
             # The asking bid may or may not already be in the auction list.
             last_contract = None
-            bids_to_scan = (
-                auction.bids[:-1]
-                if auction.bids and auction.bids[-1] is bid
-                else auction.bids
-            )
+            bid_idx = next((i for i in range(len(auction.bids) - 1, -1, -1) if auction.bids[i] is bid), None)
+            bids_to_scan = auction.bids[:bid_idx] if bid_idx is not None else auction.bids
             for prev_bid in reversed(bids_to_scan):
                 if prev_bid.token and not prev_bid.is_double and not prev_bid.is_redouble:
                     last_contract = prev_bid.token
@@ -241,18 +240,18 @@ class ConventionCard:
                     elif keycards in [3, 0]:
                         return "5D"
                     elif keycards == 2:
-                        return "5H" if has_queen else "5S"
+                        return "5S" if has_queen else "5H"
                     else:
-                        return "5NT"  # even + void
+                        return "5NT"  # 5 keycards
                 else:  # 3014 responses
                     if keycards in [3, 0]:
                         return "5C"
                     elif keycards in [1, 4]:
                         return "5D"
                     elif keycards == 2:
-                        return "5H" if has_queen else "5S"
+                        return "5S" if has_queen else "5H"
                     else:
-                        return "5NT"  # even + void
+                        return "5NT"  # 5 keycards
             elif convention == "blackwood_classic":
                 # Classic Blackwood: respond with number of aces
                 ace_count = sum(

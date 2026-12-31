@@ -12,10 +12,20 @@
             "responses": "1430"
         }
     },
+    "preempts": {
+        "weak_two": {
+            "enabled": true
+        }
+    },
     "notrump_defenses": {
         "dont": {
             "enabled": true,
             "style": "standard"
+        },
+        "meckwell": {
+            "enabled": false,
+            "style": "standard",
+            "direct_only": true
         },
         "unusual_nt": {
             "enabled": true,
@@ -58,6 +68,16 @@
             "thru_level": 3
         },
         "maximal_doubles": {
+            "enabled": true
+        },
+        "support_doubles": {
+            "enabled": true,
+            "thru": "2S"
+        },
+        "cue_bid_raises": {
+            "enabled": true
+        },
+        "reopening_doubles": {
             "enabled": true
         }
     },

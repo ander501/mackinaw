@@ -26,7 +26,7 @@ class TestComprehensive(unittest.TestCase):
         # Rule of 20: HCP + two longest suits >= 20
         hands = [
             # Should open (11 HCP + 5 + 4 = 20)
-            (make_hand_from_pattern("AKQ32", "J432", "32", "32"), True),
+            (make_hand_from_pattern("AKQ32", "Q432", "32", "32"), True),
             # Should not open (11 HCP + 4 + 3 = 18)
             (make_hand_from_pattern("AKQ2", "J32", "432", "432"), False),
             # Should open balanced (12 HCP + 4 + 4 = 20)
@@ -44,9 +44,9 @@ class TestComprehensive(unittest.TestCase):
 
         hands = [
             # 6 HCP, 5-card suit - should overcall
-            (make_hand_from_pattern("KQ432", "432", "432", "32"), True),
+            (make_hand_from_pattern("KQ432", "J32", "432", "32"), True),
             # 5 HCP, 5-card suit - should not overcall
-            (make_hand_from_pattern("KJ432", "432", "432", "32"), False),
+            (make_hand_from_pattern("KQ432", "432", "432", "32"), False),
             # 6 HCP, 4-card suit - should not overcall
             (make_hand_from_pattern("KQ32", "432", "4332", "32"), False),
         ]
@@ -92,10 +92,10 @@ class TestComprehensive(unittest.TestCase):
         hands = [
             # Perfect Jacoby 2NT (4 spades, 13 HCP)
             (make_hand_from_pattern("KQ32", "AK32", "Q32", "32"), "2NT"),
-            # Too weak for Jacoby 2NT
-            (make_hand_from_pattern("KQ32", "K432", "Q32", "32"), None),
-            # Not enough trump support
-            (make_hand_from_pattern("K32", "AKQ2", "QJ2", "432"), None),
+            # Too weak for Jacoby 2NT -> limit raise 3S (10 HCP, 4 spades, 1 doubleton = 11 pts)
+            (make_hand_from_pattern("KQ32", "K432", "Q32", "32"), "3S"),
+            # Only 3-card spade support, 15 HCP balanced -> natural 2NT (not Jacoby)
+            (make_hand_from_pattern("K32", "AKQ2", "QJ2", "432"), "2NT"),
         ]
 
         for hand, expected in hands:

@@ -55,7 +55,14 @@ class TestAdvancedConventions(unittest.TestCase):
             {"S": ["A", "K", "Q", "2"], "H": ["2"], "D": ["2", "3"], "C": []}
         )
         resp = self.conventions.get_ace_asking_response(conv, hand2)
-        self.assertEqual(resp, "5H")  # 5♥ shows 2 + queen
+        self.assertEqual(resp, "5S")  # 5♠ shows 2 + queen
+
+        # Hand with 2 keycards (ace + king of spades) and NO queen
+        hand2_no_q = make_hand_from_ranks(
+            {"S": ["A", "K", "3", "2"], "H": ["2"], "D": ["2", "3"], "C": []}
+        )
+        resp_no_q = self.conventions.get_ace_asking_response(conv, hand2_no_q)
+        self.assertEqual(resp_no_q, "5H")  # 5♥ shows 2 without queen
 
     def test_michaels_cuebid(self):
         # Opponent opens 1H
