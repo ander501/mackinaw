@@ -3,7 +3,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Hand from './Hand';
 import ReplayHand from './ReplayHand';
 import BiddingTable from './BiddingTable';
-import { getLegalPlays } from '../engine/bridgeLogic';
+import BiddingBox from './BiddingBox';
+import { getLegalPlays, getRelativeSlot } from '../engine/bridgeLogic';
 import {
   User,
   Bot,
@@ -23,6 +24,12 @@ const SEAT_NAMES = { N: 'North', E: 'East', S: 'South', W: 'West' };
 const SUIT_SYMBOLS = { C: '♣', D: '♦', H: '♥', S: '♠', NT: 'NT' };
 const PARTNERSHIPS = { N: 'NS', S: 'NS', E: 'EW', W: 'EW' };
 
+function getCardCount(hand) {
+  if (Array.isArray(hand)) return hand.length;
+  if (typeof hand === 'number') return hand;
+  return 0;
+}
+
 export default function Table({
   roomState,
   socket,
@@ -30,7 +37,8 @@ export default function Table({
   onPlayCard,
   onAddBot,
   onRemoveBot,
-  onClaimSeat
+  onClaimSeat,
+  sidebarOpen = true
 }) {
   const [showLastTrickModal, setShowLastTrickModal] = useState(false);
   const [showBiddingTableModal, setShowBiddingTableModal] = useState(false);
@@ -64,8 +72,14 @@ export default function Table({
     isSpectator
   } = roomState;
 
+  const allSeated = SEATS.every((s) => Boolean(seats[s]));
+  const isBiddingPhase = gameState === 'BIDDING';
+  const isPlayingPhase = gameState === 'PLAYING';
   const isRoundFinished = gameState === 'ROUND_OVER' || gameState === 'RUBBER_OVER';
-  const hasReplayData = isRoundFinished && initialHands && SEATS.every((s) => Array.isArray(initialHands[s]) && initialHands[s].length > 0);
+  const hasReplayData =
+    isRoundFinished &&
+    initialHands &&
+    SEATS.every((s) => Array.isArray(initialHands[s]) && initialHands[s].length > 0);
   const totalTricks = Array.isArray(trickHistory) ? trickHistory.length : 0;
 
   // Reset replay to initial hands whenever a new hand finishes or starts
@@ -173,11 +187,27 @@ export default function Table({
     localStorage.setItem('bridge_clear_delay_ms', String(newDelayMs));
   };
 
-  const isBiddingPhase = gameState === 'BIDDING';
-  const isPlayingPhase = gameState === 'PLAYING';
   const declarer = contract ? contract.declarer : null;
   const dummy = contract ? contract.dummy : null;
   const trumpSuit = contract ? contract.suit : null;
+
+  // Determine whether the current human can play a specific seat right now
+  const canControlSeat = (seatKey) => {
+    if (!isPlayingPhase || currentTurn !== seatKey) return false;
+    if (seatKey === mySeat) return true;
+    if (seatKey === dummy && declarer === mySeat) return true;
+    if (
+      declarer &&
+      dummy &&
+      seats[declarer] &&
+      seats[declarer].isBot &&
+      mySeat === dummy &&
+      (seatKey === declarer || seatKey === dummy)
+    ) {
+      return true;
+    }
+    return false;
+  };
 
   // Calculate legal cards for the hand currently to play
   const currentHandCards = hands[currentTurn] && Array.isArray(hands[currentTurn]) ? hands[currentTurn] : [];
@@ -185,26 +215,37 @@ export default function Table({
 
   const isDisplayingPreviousTrick = !hasReplayData && currentTrick.length === 0 && visiblePreviousTrick;
   const displayCards = hasReplayData
-    ? (replayState?.activeTrick?.trick || [])
-    : (isDisplayingPreviousTrick ? visiblePreviousTrick.trick : currentTrick);
+    ? replayState?.activeTrick?.trick || []
+    : isDisplayingPreviousTrick
+      ? visiblePreviousTrick.trick
+      : currentTrick;
+
+  const isMyActionNow =
+    (isBiddingPhase && currentTurn === mySeat) ||
+    (isPlayingPhase && (canControlSeat(mySeat) || canControlSeat(dummy) || canControlSeat(declarer)));
 
   // Turn guidance text
   let turnGuidanceText = '';
-  if (hasReplayData) {
-    turnGuidanceText = replayState?.step === 0
-      ? `Hand Review — Initial Hands (${totalTricks} Tricks)`
-      : `Hand Review — Trick ${replayState.step} of ${totalTricks}`;
+  if (!allSeated) {
+    turnGuidanceText = 'Fill all 4 seats to begin';
+  } else if (hasReplayData) {
+    turnGuidanceText =
+      replayState?.step === 0
+        ? `Hand Review — Initial Hands (${totalTricks} Tricks)`
+        : `Hand Review — Trick ${replayState.step} of ${totalTricks}`;
   } else if (isPlayingPhase) {
     if (currentTurn === dummy) {
-      if (declarer === mySeat) {
-        turnGuidanceText = `★ Your Turn to Play (from Dummy's Hand - ${SEAT_NAMES[dummy]})`;
+      if (canControlSeat(dummy)) {
+        turnGuidanceText = `★ Your Turn (Play Dummy — ${SEAT_NAMES[dummy]})`;
       } else {
-        turnGuidanceText = `Turn to Play: ${SEAT_NAMES[dummy]} (Dummy - Played by ${SEAT_NAMES[declarer]})`;
+        turnGuidanceText = `Turn: ${SEAT_NAMES[dummy]} (Dummy)`;
       }
+    } else if (currentTurn === declarer && mySeat === dummy && canControlSeat(declarer)) {
+      turnGuidanceText = `★ Your Turn (Play Declarer — ${SEAT_NAMES[declarer]})`;
     } else if (currentTurn === mySeat) {
-      turnGuidanceText = `★ Your Turn to Play (${SEAT_NAMES[mySeat]})`;
+      turnGuidanceText = `★ Your Turn (${SEAT_NAMES[mySeat]})`;
     } else {
-      turnGuidanceText = `Turn to Play: ${SEAT_NAMES[currentTurn]}`;
+      turnGuidanceText = `Turn: ${SEAT_NAMES[currentTurn]}`;
     }
   } else if (isBiddingPhase) {
     if (currentTurn === mySeat) {
@@ -214,391 +255,489 @@ export default function Table({
     }
   }
 
-  return (
-    <div className="table-viewport">
-      <div className={`felt-table ${hasReplayData ? 'felt-table-replay' : ''}`}>
-        {/* Top Control Bar inside Table */}
-        <div style={{ position: 'absolute', top: '15px', right: '25px', zIndex: 10, display: 'flex', gap: '8px' }}>
+  const renderSeatPill = (seatKey, extraClass = '') => {
+    const seatObj = seats[seatKey];
+    const isTurn = !hasReplayData && currentTurn === seatKey;
+    const isDealer = dealer === seatKey;
+    const isDecl = (isPlayingPhase || hasReplayData) && declarer === seatKey;
+    const isDum = (isPlayingPhase || hasReplayData) && dummy === seatKey;
+    const count = getCardCount(hands[seatKey]);
+
+    const roles = [];
+    if (isDealer) roles.push('D');
+    if (isDecl) roles.push('Decl');
+    if (isDum) roles.push('Dummy');
+
+    return (
+      <div
+        key={seatKey}
+        className={`seat-pill ${isTurn ? 'active-turn' : ''} ${extraClass}`}
+      >
+        <div className="seat-pill-top">
+          <span className="seat-pill-dir">{seatKey}</span>
+          {seatObj?.isBot ? <Bot size={12} color="#e5c158" /> : <User size={12} color="#60a5fa" />}
+          <span className="seat-pill-name">{seatObj ? seatObj.name : SEAT_NAMES[seatKey]}</span>
+        </div>
+        <div className="seat-pill-meta">
+          {roles.length > 0 && <span className="seat-pill-role">{roles.join(' · ')}</span>}
+          {isPlayingPhase && <span className="seat-pill-count">{count} left</span>}
+        </div>
+      </div>
+    );
+  };
+
+  // Top table controls (turn banner + Settings / Bidding Table / Last Trick)
+  const topToolbar = (
+    <div className="table-toolbar">
+      <div className={`turn-banner ${isMyActionNow ? 'turn-banner-active' : ''}`}>
+        {turnGuidanceText}
+      </div>
+
+      <div className="table-toolbar-actions">
+        <button
+          className="nav-btn toolbar-btn"
+          onClick={() => setShowSettingsModal(true)}
+          title="Table Settings"
+        >
+          <Settings size={14} /> <span className="btn-label-desktop">Settings</span>
+        </button>
+
+        {!isBiddingPhase && biddingHistory.length > 0 && (
           <button
-            className="nav-btn"
-            style={{ background: 'rgba(11, 19, 30, 0.85)', borderColor: '#e5c158', color: '#e5c158', fontSize: '0.8rem' }}
-            onClick={() => setShowSettingsModal(true)}
-            title="Table Settings"
+            className="nav-btn toolbar-btn"
+            onClick={() => setShowBiddingTableModal(true)}
+            title="View Bidding Table"
           >
-            <Settings size={14} /> Settings
+            <span>📋</span> <span className="btn-label-desktop">Bidding</span>
           </button>
+        )}
 
-          {biddingHistory.length > 0 && (
-            <button
-              className="nav-btn"
-              style={{ background: 'rgba(11, 19, 30, 0.85)', borderColor: '#e5c158', color: '#e5c158', fontSize: '0.8rem' }}
-              onClick={() => setShowBiddingTableModal(true)}
-            >
-              📋 Bidding Table
-            </button>
-          )}
+        {lastCompletedTrick && !hasReplayData && (
+          <button
+            className="nav-btn toolbar-btn"
+            onClick={() => setShowLastTrickModal(true)}
+            title="View Last Trick"
+          >
+            <History size={14} /> <span className="btn-label-desktop">Last Trick</span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
 
-          {lastCompletedTrick && (
-            <button
-              className="nav-btn"
-              style={{ background: 'rgba(11, 19, 30, 0.85)', borderColor: '#e5c158', color: '#e5c158', fontSize: '0.8rem' }}
-              onClick={() => setShowLastTrickModal(true)}
+  // Shared Trick Circle renderer for live play and replay
+  const renderTrickSurface = (isReplay = false) => (
+    <div className={`trick-surface ${isReplay ? 'trick-surface-replay' : ''}`}>
+      {displayCards.map((play, idx) => {
+        const isWinnerCard = isReplay && replayState?.winner === play.seat;
+        const isLeadCard = isReplay && idx === 0;
+        const slot = getRelativeSlot(play.seat, declarer);
+        return (
+          <div key={idx} className={`trick-card played-${slot}`}>
+            {isLeadCard && <div className="trick-lead-pill">LEAD</div>}
+            <div
+              className={`card-item trick-card-face ${play.card.suit === 'H' || play.card.suit === 'D' ? 'card-red' : 'card-black'} ${isWinnerCard ? 'trick-card-winner' : ''}`}
             >
-              <History size={14} /> View Last Trick
-            </button>
+              <div className="card-top">
+                <span className="card-rank">{play.card.name}</span>
+                <span className="card-suit-sm">{SUIT_SYMBOLS[play.card.suit]}</span>
+              </div>
+              <div className="card-center-suit">{SUIT_SYMBOLS[play.card.suit]}</div>
+            </div>
+          </div>
+        );
+      })}
+
+      {isDisplayingPreviousTrick && visiblePreviousTrick && (
+        <div className="prev-trick-pill">
+          Won by {SEAT_NAMES[visiblePreviousTrick.winner]}
+        </div>
+      )}
+
+      {displayCards.length === 0 && (
+        <div className="trick-empty-state">
+          {isReplay ? (
+            <>
+              <div className="trick-empty-title">Initial Hands</div>
+              <div className="trick-empty-sub">
+                Final: NS {tricksWon?.NS ?? 0} — EW {tricksWon?.EW ?? 0}
+              </div>
+              <div className="trick-empty-hint">Step forward to replay tricks</div>
+            </>
+          ) : (
+            <span>{isBiddingPhase ? 'Bidding in progress...' : 'Lead a card'}</span>
           )}
         </div>
+      )}
+    </div>
+  );
 
-        {/* Active Turn Header Banner */}
-        {turnGuidanceText && (
-          <div
-            style={{
-              position: 'absolute',
-              top: '15px',
-              left: '25px',
-              zIndex: 10,
-              background: !hasReplayData && (currentTurn === mySeat || (currentTurn === dummy && declarer === mySeat))
-                ? 'linear-gradient(135deg, rgba(229, 193, 88, 0.95), rgba(217, 119, 6, 0.95))'
-                : 'rgba(11, 19, 30, 0.85)',
-              color: !hasReplayData && (currentTurn === mySeat || (currentTurn === dummy && declarer === mySeat)) ? '#0b131e' : '#e5c158',
-              border: '1px solid #e5c158',
-              padding: '6px 16px',
-              borderRadius: '20px',
-              fontSize: '0.85rem',
-              fontWeight: '800',
-              boxShadow: '0 4px 15px rgba(0,0,0,0.5)',
-              letterSpacing: '0.3px'
-            }}
-          >
-            {turnGuidanceText}
+  const renderContractBadge = () => {
+    if (!contract) return null;
+    const isRed = contract.suit === 'H' || contract.suit === 'D';
+    return (
+      <div className="contract-badge-inline">
+        <span>Contract: </span>
+        <strong style={{ color: isRed ? '#f87171' : '#e5c158' }}>
+          {contract.level}{SUIT_SYMBOLS[contract.suit] || contract.suit}
+          {contract.multiplier === 2 ? ' (X)' : contract.multiplier === 4 ? ' (XX)' : ''}
+        </strong>
+        <span> by {SEAT_NAMES[contract.declarer]}</span>
+      </div>
+    );
+  };
+
+  // Bottom player's hand area (shared between Bidding & Play once all players are seated)
+  const renderMyHandZone = () => {
+    if (isSpectator || !mySeat) {
+      return (
+        <div className="my-hand-zone">
+          <div className="hand-status-note">
+            Spectator Mode — Watching live table
           </div>
-        )}
+        </div>
+      );
+    }
 
-        {/* Tricks Taken Piles (NS and EW) */}
-        {isPlayingPhase && (
-          <>
-            {/* NS Tricks Stack */}
-            <div
-              style={{
-                position: 'absolute',
-                bottom: '160px',
-                left: '220px',
-                zIndex: 8,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                background: 'rgba(11, 19, 30, 0.85)',
-                border: '1px solid var(--glass-border)',
-                padding: '6px 12px',
-                borderRadius: '16px',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.5)'
-              }}
-            >
-              <div style={{ display: 'flex', position: 'relative', width: '32px', height: '42px' }}>
-                {Array.from({ length: Math.min(tricksWon.NS, 6) }).map((_, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      position: 'absolute',
-                      left: `${i * 3}px`,
-                      top: `${i * 2}px`,
-                      width: '24px',
-                      height: '34px',
-                      background: '#1e293b',
-                      border: '1px solid #e5c158',
-                      borderRadius: '3px'
-                    }}
-                  />
-                ))}
-              </div>
-              <div style={{ fontSize: '0.8rem', fontWeight: '700', color: '#e5c158' }}>
-                NS: {tricksWon.NS} {tricksWon.NS === 1 ? 'Trick' : 'Tricks'}
-              </div>
+    if (isPlayingPhase && mySeat === dummy) {
+      const botDeclarerActive = Boolean(declarer && seats[declarer]?.isBot && Array.isArray(hands[declarer]));
+      if (botDeclarerActive) {
+        const declarerTurnHere = canControlSeat(declarer);
+        return (
+          <div className={`my-hand-zone ${declarerTurnHere ? 'my-hand-zone-active' : ''}`}>
+            <div className="my-hand-header">
+              <span className="my-hand-title">
+                Declarer&apos;s Hand ({SEAT_NAMES[declarer]} · {seats[declarer]?.name || 'Bot'} — You Play)
+              </span>
+              {declarerTurnHere && <span className="my-turn-chip">★ PLAY FROM DECLARER</span>}
             </div>
+            <Hand
+              cards={hands[declarer]}
+              isMyTurn={declarerTurnHere}
+              legalPlays={declarerTurnHere ? currentLegalCards : []}
+              onPlayCard={onPlayCard}
+              isDummyExposed={false}
+              isDeclarer={true}
+              seatKey={declarer}
+              trumpSuit={trumpSuit}
+            />
+          </div>
+        );
+      }
 
-            {/* EW Tricks Stack */}
-            <div
-              style={{
-                position: 'absolute',
-                bottom: '160px',
-                right: '220px',
-                zIndex: 8,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                background: 'rgba(11, 19, 30, 0.85)',
-                border: '1px solid var(--glass-border)',
-                padding: '6px 12px',
-                borderRadius: '16px',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.5)'
-              }}
-            >
-              <div style={{ display: 'flex', position: 'relative', width: '32px', height: '42px' }}>
-                {Array.from({ length: Math.min(tricksWon.EW, 6) }).map((_, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      position: 'absolute',
-                      left: `${i * 3}px`,
-                      top: `${i * 2}px`,
-                      width: '24px',
-                      height: '34px',
-                      background: '#1e293b',
-                      border: '1px solid #3b82f6',
-                      borderRadius: '3px'
-                    }}
-                  />
-                ))}
-              </div>
-              <div style={{ fontSize: '0.8rem', fontWeight: '700', color: '#3b82f6' }}>
-                EW: {tricksWon.EW} {tricksWon.EW === 1 ? 'Trick' : 'Tricks'}
-              </div>
-            </div>
-          </>
-        )}
+      return (
+        <div className="my-hand-zone">
+          <div className="hand-status-note">
+            You are Dummy — your hand is displayed above while {SEAT_NAMES[declarer]} plays both hands
+          </div>
+        </div>
+      );
+    }
 
-        {/* Render 4 Seats */}
-        {SEATS.map((seatKey) => {
-          const seatObj = seats[seatKey];
-          const isTurn = !hasReplayData && currentTurn === seatKey;
-          const isDealer = dealer === seatKey;
-          const showRoles = isPlayingPhase || hasReplayData;
-          const isDummy = showRoles && dummy === seatKey;
-          const isDeclarerSeat = showRoles && declarer === seatKey;
-          const isReplayWinner = hasReplayData && replayState?.winner === seatKey;
-          const isReplayLeader = hasReplayData && replayState?.leader === seatKey;
+    const myTurnHere = isPlayingPhase && canControlSeat(mySeat);
+    const isDeclarerMe = isPlayingPhase && declarer === mySeat;
+    const myHandCards = hands[mySeat];
 
-          let canIPlayThisHand = false;
-          if (isPlayingPhase && isTurn) {
-            if (seatKey === mySeat) {
-              canIPlayThisHand = true;
-            } else if (isDummy && declarer === mySeat) {
-              canIPlayThisHand = true;
-            } else if (declarer && dummy && seats[declarer] && seats[declarer].isBot && mySeat === dummy) {
-              canIPlayThisHand = true;
-            }
-          }
+    return (
+      <div className={`my-hand-zone ${myTurnHere ? 'my-hand-zone-active' : ''}`}>
+        <div className="my-hand-header">
+          <span className="my-hand-title">
+            Your Hand ({SEAT_NAMES[mySeat]}
+            {dealer === mySeat ? ' · Dealer' : ''}
+            {isDeclarerMe ? ' · Declarer' : ''})
+          </span>
+          {myTurnHere && <span className="my-turn-chip">★ YOUR TURN TO PLAY</span>}
+          {isBiddingPhase && currentTurn === mySeat && <span className="my-turn-chip">★ YOUR TURN TO BID</span>}
+        </div>
+        <Hand
+          cards={myHandCards}
+          isMyTurn={myTurnHere}
+          legalPlays={myTurnHere ? currentLegalCards : []}
+          onPlayCard={onPlayCard}
+          isDummyExposed={false}
+          isDeclarer={isDeclarerMe}
+          seatKey={mySeat}
+          trumpSuit={trumpSuit}
+        />
+      </div>
+    );
+  };
 
-          return (
-            <div key={seatKey} className={`seat-box seat-${seatKey} ${isTurn ? 'turn-highlight' : ''} ${isReplayWinner ? 'replay-winner-seat' : ''}`}>
-              <div className={`player-badge ${isTurn ? 'active-turn' : ''} ${isReplayWinner ? 'replay-winner-badge' : ''}`}>
-                <span className="seat-label">
-                  {SEAT_NAMES[seatKey]} {isDealer ? '(Dealer)' : ''} {isDeclarerSeat ? '(Declarer)' : ''} {isDummy ? '(Dummy)' : ''}
-                </span>
-
-                {seatObj ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    {seatObj.isBot ? <Bot size={14} color="#e5c158" /> : <User size={14} color="#3b82f6" />}
-                    <span className="player-name">{seatObj.name}</span>
-                    {seatObj.isBot && isSpectator && (
-                      <button
-                        onClick={() => onRemoveBot(seatKey)}
-                        style={{ background: 'none', border: 'none', color: '#ef4444', fontSize: '0.7rem', cursor: 'pointer' }}
-                      >
-                        ✕
+  return (
+    <div className="table-viewport">
+      {/* MODE 1: PRE-GAME SEATING (before all 4 seats are filled) */}
+      {!allSeated && (
+        <div className="felt-table felt-table-seating">
+          {topToolbar}
+          <div className="seating-grid">
+            {SEATS.map((seatKey) => {
+              const seatObj = seats[seatKey];
+              return (
+                <div key={seatKey} className={`seat-box seat-setup-${seatKey}`}>
+                  <div className="player-badge">
+                    <span className="seat-label">
+                      {SEAT_NAMES[seatKey]} {dealer === seatKey ? '(Dealer)' : ''}
+                    </span>
+                  </div>
+                  {seatObj ? (
+                    <div className="seat-occupied-card">
+                      {seatObj.isBot ? <Bot size={18} color="#e5c158" /> : <User size={18} color="#60a5fa" />}
+                      <span className="player-name">{seatObj.name}</span>
+                      {seatObj.isBot && isSpectator && (
+                        <button
+                          onClick={() => onRemoveBot(seatKey)}
+                          className="remove-bot-btn"
+                          title="Remove Bot"
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="seat-empty-actions">
+                      <button className="claim-seat-btn" onClick={() => onClaimSeat(seatKey)}>
+                        Sit Here
                       </button>
+                      <button
+                        className="claim-seat-btn claim-bot-btn"
+                        onClick={() => onAddBot(seatKey)}
+                      >
+                        + Bot
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+            <div className="seating-center-prompt">
+              <div className="seating-prompt-title">Waiting for 4 Players</div>
+              <div className="seating-prompt-sub">Claim a seat or add bots to start the rubber</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODE 2: BIDDING PHASE (all seated -> Bidding Table on top half, only player's hand at bottom) */}
+      {allSeated && isBiddingPhase && (
+        <div className="felt-table felt-table-focused">
+          {topToolbar}
+
+          <div className="bidding-stage-layout">
+            <aside className="bidding-seats-left" aria-label="Players and bidding turn">
+              {SEATS.map((s) => renderSeatPill(s, 'seat-pill-side'))}
+            </aside>
+
+            <div className="bidding-center-column">
+              <div className="bidding-table-stage">
+                <BiddingTable biddingHistory={biddingHistory} dealer={dealer} />
+              </div>
+
+              <div className="inline-bidding-box-wrap">
+                <BiddingBox
+                  isMyTurn={currentTurn === mySeat}
+                  biddingHistory={biddingHistory}
+                  onPlaceBid={onPlaceBid}
+                  mySeat={mySeat}
+                  currentTurn={currentTurn}
+                  seats={seats}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="zone-bottom">
+            {renderMyHandZone()}
+          </div>
+        </div>
+      )}
+
+      {/* MODE 3: PLAYING PHASE (Dummy on top half, current trick in middle, only player's hand at bottom) */}
+      {allSeated && isPlayingPhase && (
+        <div className="felt-table felt-table-focused">
+          {topToolbar}
+
+          <div className="zone-top zone-dummy-top">
+            <div className="dummy-header-row">
+              <span className="dummy-title-badge">
+                Dummy — {SEAT_NAMES[dummy]} ({seats[dummy]?.name || 'Dummy'})
+              </span>
+              {currentTurn === dummy && canControlSeat(dummy) && (
+                <span className="my-turn-chip">★ PLAY FROM DUMMY</span>
+              )}
+              {currentTurn === dummy && !canControlSeat(dummy) && (
+                <span className="other-turn-chip">Playing Dummy...</span>
+              )}
+            </div>
+
+            {Array.isArray(hands[dummy]) ? (
+              <Hand
+                cards={hands[dummy]}
+                isMyTurn={canControlSeat(dummy)}
+                legalPlays={canControlSeat(dummy) ? currentLegalCards : []}
+                onPlayCard={onPlayCard}
+                isDummyExposed={true}
+                seatKey={dummy}
+                trumpSuit={trumpSuit}
+              />
+            ) : (
+              <div className="dummy-hidden-card">
+                Dummy will be revealed after the opening lead by{' '}
+                <strong>{SEAT_NAMES[contract?.openingLeader]}</strong>
+              </div>
+            )}
+          </div>
+
+          <div className="zone-middle zone-play-middle">
+            {renderContractBadge()}
+
+            <div className="play-arena">
+              <div className="trick-score-pill score-ns">
+                <span className="trick-score-label">NS</span>
+                <span className="trick-score-val">{tricksWon?.NS ?? 0}</span>
+              </div>
+
+              <div className="trick-compass-clean">
+                {renderTrickSurface(false)}
+              </div>
+
+              <div className="trick-score-pill score-ew">
+                <span className="trick-score-label">EW</span>
+                <span className="trick-score-val">{tricksWon?.EW ?? 0}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="zone-bottom">
+            {renderMyHandZone()}
+          </div>
+        </div>
+      )}
+
+      {/* MODE 4: HAND REPLAY (ROUND_OVER / RUBBER_OVER) */}
+      {allSeated && !isBiddingPhase && !isPlayingPhase && hasReplayData && (
+        <div className="felt-table felt-table-replay">
+          {topToolbar}
+
+          <div className="replay-grid">
+            {SEATS.map((seatKey) => {
+              const seatObj = seats[seatKey];
+              const isDealer = dealer === seatKey;
+              const isDummy = dummy === seatKey;
+              const isDeclarerSeat = declarer === seatKey;
+              const isReplayWinner = replayState?.winner === seatKey;
+              const isReplayLeader = replayState?.leader === seatKey;
+              const replaySlot = getRelativeSlot(seatKey, declarer);
+
+              return (
+                <div
+                  key={seatKey}
+                  className={`seat-box replay-seat-${replaySlot} ${isReplayWinner ? 'replay-winner-seat' : ''}`}
+                >
+                  <div className={`player-badge ${isReplayWinner ? 'replay-winner-badge' : ''}`}>
+                    <span className="seat-label">
+                      {SEAT_NAMES[seatKey]} {isDealer ? '(D)' : ''} {isDeclarerSeat ? '(Decl)' : ''} {isDummy ? '(Dummy)' : ''}
+                    </span>
+                    {seatObj && (
+                      <span className="player-name" style={{ fontSize: '0.78rem' }}>
+                        {seatObj.name}
+                      </span>
                     )}
                   </div>
-                ) : (
-                  <div style={{ display: 'flex', gap: '4px' }}>
-                    <button className="claim-seat-btn" onClick={() => onClaimSeat(seatKey)}>
-                      Sit Here
-                    </button>
-                    <button className="claim-seat-btn" style={{ borderColor: '#3b82f6', color: '#3b82f6' }} onClick={() => onAddBot(seatKey)}>
-                      + Bot
-                    </button>
-                  </div>
-                )}
-              </div>
 
-              {/* Turn Indicator Label above hand */}
-              {isTurn && (
-                <div
-                  style={{
-                    fontSize: '0.75rem',
-                    color: canIPlayThisHand ? '#e5c158' : '#3b82f6',
-                    fontWeight: '800',
-                    marginBottom: '4px',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.5px'
-                  }}
-                >
-                  {canIPlayThisHand
-                    ? (isDummy ? '★ YOUR TURN (PLAY DUMMY)' : '★ YOUR TURN TO PLAY')
-                    : `★ ${SEAT_NAMES[seatKey]}'S TURN`}
-                </div>
-              )}
-
-              {hasReplayData ? (
-                <ReplayHand
-                  cards={initialHands[seatKey]}
-                  playedBeforeIds={replayState.playedBeforeIds}
-                  currentTrickCardId={replayState.currentTrickCardBySeat[seatKey] || null}
-                  isCurrentTrickWinner={isReplayWinner}
-                  isCurrentTrickLeader={isReplayLeader}
-                  hidePlayed={hidePlayedCards}
-                />
-              ) : (
-                <Hand
-                  cards={hands[seatKey]}
-                  isMyTurn={canIPlayThisHand}
-                  legalPlays={canIPlayThisHand ? currentLegalCards : []}
-                  onPlayCard={onPlayCard}
-                  isDummyExposed={isDummy}
-                  isDeclarer={isDeclarerSeat}
-                  seatKey={seatKey}
-                  trumpSuit={trumpSuit}
-                />
-              )}
-            </div>
-          );
-        })}
-
-        {/* Center Table Area */}
-        <div className={`table-center ${hasReplayData ? 'table-center-replay' : ''}`}>
-          {contract && (
-            <div className={`contract-badge ${hasReplayData ? 'contract-badge-inline' : ''}`}>
-              Contract: {contract.bid} by {SEAT_NAMES[contract.declarer]} {contract.multiplier === 2 ? '(X)' : contract.multiplier === 4 ? '(XX)' : ''}
-            </div>
-          )}
-
-          <div className={`trick-surface ${hasReplayData ? 'trick-surface-replay' : ''}`}>
-            {displayCards.map((play, idx) => {
-              const isWinnerCard = hasReplayData && replayState?.winner === play.seat;
-              const isLeadCard = hasReplayData && idx === 0;
-              return (
-                <div key={idx} className={`trick-card played-${play.seat}`}>
-                  {isLeadCard && <div className="trick-lead-pill">LEAD</div>}
-                  <div
-                    className={`card-item ${play.card.suit === 'H' || play.card.suit === 'D' ? 'card-red' : 'card-black'} ${isWinnerCard ? 'trick-card-winner' : ''}`}
-                    style={{ width: '48px', height: '70px', padding: '4px', fontSize: '0.75rem', marginLeft: 0 }}
-                  >
-                    <div className="card-top">
-                      <span className="card-rank">{play.card.name}</span>
-                      <span className="card-suit-sm">{SUIT_SYMBOLS[play.card.suit]}</span>
-                    </div>
-                    <div className="card-center-suit" style={{ fontSize: '1.1rem' }}>
-                      {SUIT_SYMBOLS[play.card.suit]}
-                    </div>
-                  </div>
+                  <ReplayHand
+                    cards={initialHands[seatKey]}
+                    playedBeforeIds={replayState.playedBeforeIds}
+                    currentTrickCardId={replayState.currentTrickCardBySeat[seatKey] || null}
+                    isCurrentTrickWinner={isReplayWinner}
+                    isCurrentTrickLeader={isReplayLeader}
+                    hidePlayed={hidePlayedCards}
+                  />
                 </div>
               );
             })}
 
-            {isDisplayingPreviousTrick && visiblePreviousTrick && (
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: '-30px',
-                  background: 'rgba(11, 19, 30, 0.95)',
-                  border: '1px solid #e5c158',
-                  padding: '3px 10px',
-                  borderRadius: '12px',
-                  fontSize: '0.75rem',
-                  color: '#e5c158',
-                  fontWeight: '700',
-                  boxShadow: '0 4px 10px rgba(0,0,0,0.5)'
-                }}
-              >
-                Previous Trick won by {SEAT_NAMES[visiblePreviousTrick.winner]}
-              </div>
-            )}
+            <div className="table-center table-center-replay replay-center-area">
+              {renderContractBadge()}
+              {renderTrickSurface(true)}
 
-            {displayCards.length === 0 && (
-              <div style={{ textAlign: 'center', color: 'rgba(255, 255, 255, 0.72)', fontSize: '0.82rem', padding: '0 14px', lineHeight: 1.4 }}>
-                {hasReplayData ? (
-                  <>
-                    <div style={{ color: '#e5c158', fontWeight: '800', marginBottom: '4px' }}>Initial Hands</div>
-                    <div style={{ fontSize: '0.75rem', color: '#cbd5e1' }}>
-                      Final: NS {tricksWon?.NS ?? 0} — EW {tricksWon?.EW ?? 0}
-                    </div>
-                    <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginTop: '4px' }}>
-                      Step forward to replay tricks
-                    </div>
-                  </>
-                ) : (
-                  <span style={{ color: 'rgba(255, 255, 255, 0.25)' }}>
-                    {isBiddingPhase ? 'Bidding Phase in progress...' : 'Lead card to start trick'}
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
+              {replayState && (
+                <div className="replay-controls">
+                  <div className="replay-status-row">
+                    {replayState.step === 0 ? (
+                      <span>Initial Deal • All 4 hands revealed</span>
+                    ) : (
+                      <span>
+                        Led: <strong>{SEAT_NAMES[replayState.leader]}</strong> • Won by{' '}
+                        <strong>{SEAT_NAMES[replayState.winner]}</strong> • NS{' '}
+                        {replayState.tricksWonSoFar.NS}–EW {replayState.tricksWonSoFar.EW}
+                      </span>
+                    )}
+                  </div>
 
-          {hasReplayData && replayState && (
-            <div className="replay-controls">
-              <div className="replay-status-row">
-                {replayState.step === 0 ? (
-                  <span>Initial Deal • All 4 hands revealed</span>
-                ) : (
-                  <span>
-                    Led: <strong>{SEAT_NAMES[replayState.leader]}</strong> • Won by <strong>{SEAT_NAMES[replayState.winner]}</strong> • NS {replayState.tricksWonSoFar.NS}–EW {replayState.tricksWonSoFar.EW}
-                  </span>
-                )}
-              </div>
+                  <div className="replay-btn-row">
+                    <button
+                      className="replay-btn"
+                      onClick={() => setReplayStep(0)}
+                      disabled={replayState.step === 0}
+                      title="Initial Hands (Home)"
+                    >
+                      <SkipBack size={14} />
+                    </button>
+                    <button
+                      className="replay-btn"
+                      onClick={() => setReplayStep((s) => Math.max(0, s - 1))}
+                      disabled={replayState.step === 0}
+                      title="Previous Trick (←)"
+                    >
+                      <ChevronLeft size={14} /> Prev
+                    </button>
 
-              <div className="replay-btn-row">
-                <button
-                  className="replay-btn"
-                  onClick={() => setReplayStep(0)}
-                  disabled={replayState.step === 0}
-                  title="Initial Hands (Home)"
-                >
-                  <SkipBack size={14} />
-                </button>
-                <button
-                  className="replay-btn"
-                  onClick={() => setReplayStep((s) => Math.max(0, s - 1))}
-                  disabled={replayState.step === 0}
-                  title="Previous Trick (←)"
-                >
-                  <ChevronLeft size={14} /> Prev
-                </button>
+                    <select
+                      className="replay-select"
+                      value={replayState.step}
+                      onChange={(e) => setReplayStep(Number(e.target.value))}
+                      aria-label="Select replay trick"
+                    >
+                      <option value={0}>Initial</option>
+                      {Array.from({ length: totalTricks }).map((_, idx) => (
+                        <option key={idx + 1} value={idx + 1}>
+                          Trick {idx + 1}
+                        </option>
+                      ))}
+                    </select>
 
-                <select
-                  className="replay-select"
-                  value={replayState.step}
-                  onChange={(e) => setReplayStep(Number(e.target.value))}
-                  aria-label="Select replay trick"
-                >
-                  <option value={0}>Initial</option>
-                  {Array.from({ length: totalTricks }).map((_, idx) => (
-                    <option key={idx + 1} value={idx + 1}>
-                      Trick {idx + 1}
-                    </option>
-                  ))}
-                </select>
+                    <button
+                      className="replay-btn"
+                      onClick={() => setReplayStep((s) => Math.min(totalTricks, s + 1))}
+                      disabled={replayState.step >= totalTricks}
+                      title="Next Trick (→)"
+                    >
+                      Next <ChevronRight size={14} />
+                    </button>
+                    <button
+                      className="replay-btn"
+                      onClick={() => setReplayStep(totalTricks)}
+                      disabled={replayState.step >= totalTricks}
+                      title="Final Trick (End)"
+                    >
+                      <SkipForward size={14} />
+                    </button>
 
-                <button
-                  className="replay-btn"
-                  onClick={() => setReplayStep((s) => Math.min(totalTricks, s + 1))}
-                  disabled={replayState.step >= totalTricks}
-                  title="Next Trick (→)"
-                >
-                  Next <ChevronRight size={14} />
-                </button>
-                <button
-                  className="replay-btn"
-                  onClick={() => setReplayStep(totalTricks)}
-                  disabled={replayState.step >= totalTricks}
-                  title="Final Trick (End)"
-                >
-                  <SkipForward size={14} />
-                </button>
-
-                <button
-                  className={`replay-btn replay-btn-toggle ${hidePlayedCards ? 'active' : ''}`}
-                  onClick={() => setHidePlayedCards((prev) => !prev)}
-                  title="Toggle showing played cards dimmed vs remaining only"
-                >
-                  {hidePlayedCards ? <Eye size={13} /> : <EyeOff size={13} />}
-                  {hidePlayedCards ? 'All' : 'Left'}
-                </button>
-              </div>
+                    <button
+                      className={`replay-btn replay-btn-toggle ${hidePlayedCards ? 'active' : ''}`}
+                      onClick={() => setHidePlayedCards((prev) => !prev)}
+                      title="Toggle showing played cards dimmed vs remaining only"
+                    >
+                      {hidePlayedCards ? <Eye size={13} /> : <EyeOff size={13} />}
+                      {hidePlayedCards ? 'All' : 'Left'}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Table Settings Modal */}
       {showSettingsModal && (
@@ -659,7 +798,7 @@ export default function Table({
         </div>
       )}
 
-      {/* Bidding Table Modal */}
+      {/* Bidding Table Modal (available during play via toolbar button) */}
       {showBiddingTableModal && (
         <div className="modal-backdrop" onClick={() => setShowBiddingTableModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '440px' }}>
@@ -704,7 +843,7 @@ export default function Table({
                   <div className="seat-label" style={{ fontSize: '0.75rem' }}>{SEAT_NAMES[play.seat]}</div>
                   <div
                     className={`card-item ${play.card.suit === 'H' || play.card.suit === 'D' ? 'card-red' : 'card-black'}`}
-                    style={{ width: '54px', height: '80px', padding: '4px', position: 'relative' }}
+                    style={{ width: '54px', height: '80px', padding: '4px', position: 'relative', marginLeft: 0 }}
                   >
                     <div className="card-top">
                       <span className="card-rank">{play.card.name}</span>

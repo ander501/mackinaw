@@ -761,6 +761,41 @@ test('22. SAYC Slam Bidding (RKCB 1430), Transfer/Stayman Follow-ups & Proper Se
   assert.equal(secondSeatOpen.bid, '1S', '2nd seat must open 1S after dealer passes');
 });
 
+test('23. Trick Orientation Relative to Declarer & Dummy', async () => {
+  const { getRelativeSlot, getSeatForSlot } = await import('../src/engine/bridgeLogic.js');
+
+  // South declarer (North dummy): W left, N top, E right, S bottom
+  assert.equal(getRelativeSlot('W', 'S'), 'W');
+  assert.equal(getRelativeSlot('N', 'S'), 'N');
+  assert.equal(getRelativeSlot('E', 'S'), 'E');
+  assert.equal(getRelativeSlot('S', 'S'), 'S');
+
+  // West declarer (East dummy): N left, E top, S right, W bottom
+  assert.equal(getRelativeSlot('N', 'W'), 'W');
+  assert.equal(getRelativeSlot('E', 'W'), 'N');
+  assert.equal(getRelativeSlot('S', 'W'), 'E');
+  assert.equal(getRelativeSlot('W', 'W'), 'S');
+
+  // North declarer (South dummy): E left, S top, W right, N bottom
+  assert.equal(getRelativeSlot('E', 'N'), 'W');
+  assert.equal(getRelativeSlot('S', 'N'), 'N');
+  assert.equal(getRelativeSlot('W', 'N'), 'E');
+  assert.equal(getRelativeSlot('N', 'N'), 'S');
+
+  // East declarer (West dummy): S left, W top, N right, E bottom
+  assert.equal(getRelativeSlot('S', 'E'), 'W');
+  assert.equal(getRelativeSlot('W', 'E'), 'N');
+  assert.equal(getRelativeSlot('N', 'E'), 'E');
+  assert.equal(getRelativeSlot('E', 'E'), 'S');
+
+  // Inverse mapping sanity check
+  for (const declarer of ['N', 'E', 'S', 'W']) {
+    for (const seat of ['N', 'E', 'S', 'W']) {
+      assert.equal(getSeatForSlot(getRelativeSlot(seat, declarer), declarer), seat);
+    }
+  }
+});
+
 after(() => {
   closeBiddingDaemon();
 });

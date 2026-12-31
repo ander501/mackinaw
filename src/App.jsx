@@ -3,12 +3,20 @@ import React, { useState, useEffect } from 'react';
 import { io } from 'socket.io-client';
 import Table from './components/Table';
 import Scorecard from './components/Scorecard';
-import BiddingTable from './components/BiddingTable';
-import BiddingBox from './components/BiddingBox';
 import Chat from './components/Chat';
 import RulesModal from './components/RulesModal';
 import SeatManager from './components/SeatManager';
-import { Share2, BookOpen, RotateCcw, Eye, ShieldCheck, Trophy, Sparkles } from 'lucide-react';
+import {
+  Share2,
+  BookOpen,
+  RotateCcw,
+  Eye,
+  Trophy,
+  Sparkles,
+  PanelRightClose,
+  PanelRightOpen,
+  X
+} from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 const socket = io(window.location.origin, {
@@ -42,6 +50,23 @@ export default function App() {
   const [roomState, setRoomState] = useState(null);
   const [showRules, setShowRules] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(() => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 900) {
+      return false;
+    }
+    const saved = localStorage.getItem('bridge_sidebar_open');
+    return saved !== null ? saved === 'true' : true;
+  });
+
+  const toggleSidebar = () => {
+    setSidebarOpen((prev) => {
+      const next = !prev;
+      if (window.innerWidth > 900) {
+        localStorage.setItem('bridge_sidebar_open', String(next));
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!hasEnteredName) return;
@@ -163,7 +188,7 @@ export default function App() {
       <header className="app-header">
         <div className="brand-title">
           <span>♠♥ Bridge Table</span>
-          <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: '10px', background: 'rgba(229, 193, 88, 0.15)', color: '#e5c158', border: '1px solid #e5c158' }}>
+          <span className="brand-subtitle-pill">
             Rubber Bridge
           </span>
         </div>
@@ -172,27 +197,39 @@ export default function App() {
           <Share2 size={15} color="#e5c158" />
           <span className="room-url-text">Room: {roomId}</span>
           <button className="copy-btn" onClick={copyRoomLink}>
-            {copied ? 'Link Copied!' : 'Share Room URL'}
+            {copied ? 'Copied!' : 'Share'}
           </button>
         </div>
 
         <div className="header-controls">
-          <SeatManager
-            seats={roomState.seats}
-            spectators={roomState.spectators}
-            mySeat={roomState.mySeat}
-            isSpectator={roomState.isSpectator}
-            onClaimSeat={handleClaimSeat}
-            onAddBot={handleAddBot}
-            onRemoveBot={handleRemoveBot}
-          />
+          <div className="desktop-seat-manager">
+            <SeatManager
+              seats={roomState.seats}
+              spectators={roomState.spectators}
+              mySeat={roomState.mySeat}
+              isSpectator={roomState.isSpectator}
+              onClaimSeat={handleClaimSeat}
+              onAddBot={handleAddBot}
+              onRemoveBot={handleRemoveBot}
+            />
+          </div>
 
-          <button className="nav-btn" onClick={() => setShowRules(true)}>
-            <BookOpen size={16} /> Rules & SAYC
+          <button className="nav-btn" onClick={() => setShowRules(true)} title="Rules & SAYC">
+            <BookOpen size={16} /> <span className="btn-label-desktop">Rules & SAYC</span>
           </button>
 
-          <button className="nav-btn" onClick={handleRestartRubber} style={{ borderColor: '#ef4444', color: '#ef4444' }}>
-            <RotateCcw size={16} /> Reset Rubber
+          <button className="nav-btn" onClick={handleRestartRubber} style={{ borderColor: '#ef4444', color: '#ef4444' }} title="Reset Rubber">
+            <RotateCcw size={16} /> <span className="btn-label-desktop">Reset</span>
+          </button>
+
+          <button
+            className="nav-btn sidebar-toggle-btn"
+            onClick={toggleSidebar}
+            title={sidebarOpen ? 'Hide Sidebar' : 'Show Sidebar'}
+            aria-label={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+          >
+            {sidebarOpen ? <PanelRightClose size={16} /> : <PanelRightOpen size={16} />}
+            <span className="btn-label-desktop">{sidebarOpen ? 'Hide Panel' : 'Panel'}</span>
           </button>
         </div>
       </header>
@@ -205,70 +242,86 @@ export default function App() {
       )}
 
       {/* System Status Message */}
-      <div style={{ background: 'rgba(0,0,0,0.4)', textAlign: 'center', padding: '6px 12px', fontSize: '0.85rem', color: '#e5c158', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+      <div className="system-status-bar">
         {roomState.systemMessage}
       </div>
 
       {/* Main Workspace Layout */}
-      <div className="main-workspace">
-        <Table
-          roomState={roomState}
-          socket={socket}
-          onPlaceBid={handlePlaceBid}
-          onPlayCard={handlePlayCard}
-          onAddBot={handleAddBot}
-          onRemoveBot={handleRemoveBot}
-          onClaimSeat={handleClaimSeat}
-          onContinueTrick={handleContinueTrick}
-        />
+      <div className={`main-workspace ${sidebarOpen ? 'sidebar-is-open' : 'sidebar-is-hidden'}`}>
+        <div className="table-column">
+          <Table
+            roomState={roomState}
+            socket={socket}
+            onPlaceBid={handlePlaceBid}
+            onPlayCard={handlePlayCard}
+            onAddBot={handleAddBot}
+            onRemoveBot={handleRemoveBot}
+            onClaimSeat={handleClaimSeat}
+            onContinueTrick={handleContinueTrick}
+            sidebarOpen={sidebarOpen}
+          />
 
-        <div className="sidebar-panel" style={{ overflowY: 'auto' }}>
-          <Scorecard rubberScore={roomState.rubberScore} />
-
-          {/* Live Bidding Table in Sidebar */}
-          <div style={{ padding: '12px', borderBottom: '1px solid var(--glass-border)' }}>
-            <BiddingTable biddingHistory={roomState.biddingHistory} dealer={roomState.dealer} />
-          </div>
-
-          {/* Bidding Controls (Possible Bids) in Sidebar during Bidding Phase */}
-          {roomState.gameState === 'BIDDING' && (
-            <div style={{ padding: '12px', borderBottom: '1px solid var(--glass-border)' }}>
-              <BiddingBox
-                isMyTurn={roomState.currentTurn === roomState.mySeat}
-                biddingHistory={roomState.biddingHistory}
-                onPlaceBid={handlePlaceBid}
-                mySeat={roomState.mySeat}
-                currentTurn={roomState.currentTurn}
-                seats={roomState.seats}
-              />
-            </div>
-          )}
-
-          {roomState.gameState === 'ROUND_OVER' && (
-            <div style={{ padding: '12px', textAlign: 'center', background: 'rgba(16, 185, 129, 0.1)', borderBottom: '1px solid rgba(16, 185, 129, 0.3)' }}>
-              <button className="copy-btn" style={{ padding: '10px 20px', width: '100%', fontSize: '0.9rem' }} onClick={handleNextHand}>
+          {/* Quick next-hand bar when sidebar is hidden and hand finishes */}
+          {!sidebarOpen && roomState.gameState === 'ROUND_OVER' && (
+            <div className="table-footer-action">
+              <button className="copy-btn footer-action-btn" onClick={handleNextHand}>
                 Deal Next Hand →
               </button>
             </div>
           )}
-
-          {roomState.gameState === 'RUBBER_OVER' && (
-            <div style={{ padding: '16px', textAlign: 'center', background: 'rgba(229, 193, 88, 0.2)', borderBottom: '1px solid var(--gold-accent)' }}>
-              <div style={{ display: 'flex', justifyContent: 'center', gap: '6px', color: '#e5c158', fontWeight: '800', marginBottom: '8px' }}>
-                <Trophy size={20} /> RUBBER COMPLETED!
-              </div>
-              <button className="copy-btn" style={{ width: '100%', padding: '10px' }} onClick={handleRestartRubber}>
+          {!sidebarOpen && roomState.gameState === 'RUBBER_OVER' && (
+            <div className="table-footer-action rubber-over-footer">
+              <Trophy size={16} color="#e5c158" />
+              <span style={{ color: '#e5c158', fontWeight: '800', fontSize: '0.85rem' }}>RUBBER COMPLETED!</span>
+              <button className="copy-btn footer-action-btn" onClick={handleRestartRubber}>
                 Start New Rubber
               </button>
             </div>
           )}
-
-          <Chat
-            chatMessages={roomState.chat}
-            onSendMessage={handleSendMessage}
-            isBiddingPhase={roomState.gameState === 'BIDDING'}
-          />
         </div>
+
+        {/* Mobile Drawer Backdrop */}
+        {sidebarOpen && (
+          <div className="sidebar-backdrop" onClick={toggleSidebar} aria-hidden="true" />
+        )}
+
+        {sidebarOpen && (
+          <aside className="sidebar-panel">
+            <div className="sidebar-drawer-header">
+              <span className="scorecard-title">TABLE PANEL</span>
+              <button className="nav-btn" style={{ padding: '4px 8px' }} onClick={toggleSidebar} aria-label="Close panel">
+                <X size={16} />
+              </button>
+            </div>
+
+            <Scorecard rubberScore={roomState.rubberScore} />
+
+            {roomState.gameState === 'ROUND_OVER' && (
+              <div style={{ padding: '12px', textAlign: 'center', background: 'rgba(16, 185, 129, 0.1)', borderBottom: '1px solid rgba(16, 185, 129, 0.3)' }}>
+                <button className="copy-btn" style={{ padding: '10px 20px', width: '100%', fontSize: '0.9rem' }} onClick={handleNextHand}>
+                  Deal Next Hand →
+                </button>
+              </div>
+            )}
+
+            {roomState.gameState === 'RUBBER_OVER' && (
+              <div style={{ padding: '16px', textAlign: 'center', background: 'rgba(229, 193, 88, 0.2)', borderBottom: '1px solid var(--gold-accent)' }}>
+                <div style={{ display: 'flex', justifyContent: 'center', gap: '6px', color: '#e5c158', fontWeight: '800', marginBottom: '8px' }}>
+                  <Trophy size={20} /> RUBBER COMPLETED!
+                </div>
+                <button className="copy-btn" style={{ width: '100%', padding: '10px' }} onClick={handleRestartRubber}>
+                  Start New Rubber
+                </button>
+              </div>
+            )}
+
+            <Chat
+              chatMessages={roomState.chat}
+              onSendMessage={handleSendMessage}
+              isBiddingPhase={roomState.gameState === 'BIDDING'}
+            />
+          </aside>
+        )}
       </div>
 
       {showRules && <RulesModal onClose={() => setShowRules(false)} />}

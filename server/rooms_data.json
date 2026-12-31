@@ -28806,13 +28806,13 @@
   },
   "rubber-92vofe": {
     "roomId": "rubber-92vofe",
-    "createdAt": 1798681361644,
+    "createdAt": 1798684807212,
     "seats": {
       "N": {
-        "socketId": "_K4Bj64M2VJzRYroAAAF",
-        "playerId": "pid_6vfyg209",
-        "name": "Vaughn",
-        "isBot": false
+        "socketId": "bot_N",
+        "playerId": "bot_N",
+        "name": "Bot North",
+        "isBot": true
       },
       "E": {
         "socketId": "bot_E",
@@ -28827,15 +28827,15 @@
         "isBot": true
       },
       "W": {
-        "socketId": "bot_W",
-        "playerId": "bot_W",
-        "name": "Bot West",
-        "isBot": true
+        "socketId": "W4z4VEgybdUHjvitAAAF",
+        "playerId": "pid_6vfyg209",
+        "name": "Vaughn",
+        "isBot": false
       }
     },
     "spectators": [],
     "dealer": "W",
-    "currentTurn": "W",
+    "currentTurn": "N",
     "gameState": "ROUND_OVER",
     "hands": {
       "N": [],
@@ -28850,6 +28850,192 @@
           "suit": "S",
           "rank": 13,
           "name": "K",
+          "symbol": "♠"
+        },
+        {
+          "id": "H7",
+          "suit": "H",
+          "rank": 7,
+          "name": "7",
+          "symbol": "♥"
+        },
+        {
+          "id": "H3",
+          "suit": "H",
+          "rank": 3,
+          "name": "3",
+          "symbol": "♥"
+        },
+        {
+          "id": "H2",
+          "suit": "H",
+          "rank": 2,
+          "name": "2",
+          "symbol": "♥"
+        },
+        {
+          "id": "D10",
+          "suit": "D",
+          "rank": 10,
+          "name": "10",
+          "symbol": "♦"
+        },
+        {
+          "id": "D8",
+          "suit": "D",
+          "rank": 8,
+          "name": "8",
+          "symbol": "♦"
+        },
+        {
+          "id": "D6",
+          "suit": "D",
+          "rank": 6,
+          "name": "6",
+          "symbol": "♦"
+        },
+        {
+          "id": "D5",
+          "suit": "D",
+          "rank": 5,
+          "name": "5",
+          "symbol": "♦"
+        },
+        {
+          "id": "C14",
+          "suit": "C",
+          "rank": 14,
+          "name": "A",
+          "symbol": "♣"
+        },
+        {
+          "id": "C12",
+          "suit": "C",
+          "rank": 12,
+          "name": "Q",
+          "symbol": "♣"
+        },
+        {
+          "id": "C8",
+          "suit": "C",
+          "rank": 8,
+          "name": "8",
+          "symbol": "♣"
+        },
+        {
+          "id": "C7",
+          "suit": "C",
+          "rank": 7,
+          "name": "7",
+          "symbol": "♣"
+        },
+        {
+          "id": "C2",
+          "suit": "C",
+          "rank": 2,
+          "name": "2",
+          "symbol": "♣"
+        }
+      ],
+      "E": [
+        {
+          "id": "S14",
+          "suit": "S",
+          "rank": 14,
+          "name": "A",
+          "symbol": "♠"
+        },
+        {
+          "id": "S6",
+          "suit": "S",
+          "rank": 6,
+          "name": "6",
+          "symbol": "♠"
+        },
+        {
+          "id": "H13",
+          "suit": "H",
+          "rank": 13,
+          "name": "K",
+          "symbol": "♥"
+        },
+        {
+          "id": "H12",
+          "suit": "H",
+          "rank": 12,
+          "name": "Q",
+          "symbol": "♥"
+        },
+        {
+          "id": "H9",
+          "suit": "H",
+          "rank": 9,
+          "name": "9",
+          "symbol": "♥"
+        },
+        {
+          "id": "H6",
+          "suit": "H",
+          "rank": 6,
+          "name": "6",
+          "symbol": "♥"
+        },
+        {
+          "id": "H5",
+          "suit": "H",
+          "rank": 5,
+          "name": "5",
+          "symbol": "♥"
+        },
+        {
+          "id": "D4",
+          "suit": "D",
+          "rank": 4,
+          "name": "4",
+          "symbol": "♦"
+        },
+        {
+          "id": "D2",
+          "suit": "D",
+          "rank": 2,
+          "name": "2",
+          "symbol": "♦"
+        },
+        {
+          "id": "C11",
+          "suit": "C",
+          "rank": 11,
+          "name": "J",
+          "symbol": "♣"
+        },
+        {
+          "id": "C5",
+          "suit": "C",
+          "rank": 5,
+          "name": "5",
+          "symbol": "♣"
+        },
+        {
+          "id": "C4",
+          "suit": "C",
+          "rank": 4,
+          "name": "4",
+          "symbol": "♣"
+        },
+        {
+          "id": "C3",
+          "suit": "C",
+          "rank": 3,
+          "name": "3",
+          "symbol": "♣"
+        }
+      ],
+      "S": [
+        {
+          "id": "S12",
+          "suit": "S",
+          "rank": 12,
+          "name": "Q",
           "symbol": "♠"
         },
         {
@@ -28881,203 +29067,10 @@
           "symbol": "♠"
         },
         {
-          "id": "H13",
-          "suit": "H",
-          "rank": 13,
-          "name": "K",
-          "symbol": "♥"
-        },
-        {
           "id": "H10",
           "suit": "H",
           "rank": 10,
           "name": "10",
-          "symbol": "♥"
-        },
-        {
-          "id": "H2",
-          "suit": "H",
-          "rank": 2,
-          "name": "2",
-          "symbol": "♥"
-        },
-        {
-          "id": "D13",
-          "suit": "D",
-          "rank": 13,
-          "name": "K",
-          "symbol": "♦"
-        },
-        {
-          "id": "D11",
-          "suit": "D",
-          "rank": 11,
-          "name": "J",
-          "symbol": "♦"
-        },
-        {
-          "id": "C11",
-          "suit": "C",
-          "rank": 11,
-          "name": "J",
-          "symbol": "♣"
-        },
-        {
-          "id": "C9",
-          "suit": "C",
-          "rank": 9,
-          "name": "9",
-          "symbol": "♣"
-        },
-        {
-          "id": "C3",
-          "suit": "C",
-          "rank": 3,
-          "name": "3",
-          "symbol": "♣"
-        }
-      ],
-      "E": [
-        {
-          "id": "S10",
-          "suit": "S",
-          "rank": 10,
-          "name": "10",
-          "symbol": "♠"
-        },
-        {
-          "id": "S7",
-          "suit": "S",
-          "rank": 7,
-          "name": "7",
-          "symbol": "♠"
-        },
-        {
-          "id": "S6",
-          "suit": "S",
-          "rank": 6,
-          "name": "6",
-          "symbol": "♠"
-        },
-        {
-          "id": "H8",
-          "suit": "H",
-          "rank": 8,
-          "name": "8",
-          "symbol": "♥"
-        },
-        {
-          "id": "H6",
-          "suit": "H",
-          "rank": 6,
-          "name": "6",
-          "symbol": "♥"
-        },
-        {
-          "id": "H5",
-          "suit": "H",
-          "rank": 5,
-          "name": "5",
-          "symbol": "♥"
-        },
-        {
-          "id": "H3",
-          "suit": "H",
-          "rank": 3,
-          "name": "3",
-          "symbol": "♥"
-        },
-        {
-          "id": "D8",
-          "suit": "D",
-          "rank": 8,
-          "name": "8",
-          "symbol": "♦"
-        },
-        {
-          "id": "D6",
-          "suit": "D",
-          "rank": 6,
-          "name": "6",
-          "symbol": "♦"
-        },
-        {
-          "id": "D5",
-          "suit": "D",
-          "rank": 5,
-          "name": "5",
-          "symbol": "♦"
-        },
-        {
-          "id": "C10",
-          "suit": "C",
-          "rank": 10,
-          "name": "10",
-          "symbol": "♣"
-        },
-        {
-          "id": "C5",
-          "suit": "C",
-          "rank": 5,
-          "name": "5",
-          "symbol": "♣"
-        },
-        {
-          "id": "C4",
-          "suit": "C",
-          "rank": 4,
-          "name": "4",
-          "symbol": "♣"
-        }
-      ],
-      "S": [
-        {
-          "id": "S14",
-          "suit": "S",
-          "rank": 14,
-          "name": "A",
-          "symbol": "♠"
-        },
-        {
-          "id": "S12",
-          "suit": "S",
-          "rank": 12,
-          "name": "Q",
-          "symbol": "♠"
-        },
-        {
-          "id": "S11",
-          "suit": "S",
-          "rank": 11,
-          "name": "J",
-          "symbol": "♠"
-        },
-        {
-          "id": "S3",
-          "suit": "S",
-          "rank": 3,
-          "name": "3",
-          "symbol": "♠"
-        },
-        {
-          "id": "H11",
-          "suit": "H",
-          "rank": 11,
-          "name": "J",
-          "symbol": "♥"
-        },
-        {
-          "id": "H9",
-          "suit": "H",
-          "rank": 9,
-          "name": "9",
-          "symbol": "♥"
-        },
-        {
-          "id": "H7",
-          "suit": "H",
-          "rank": 7,
-          "name": "7",
           "symbol": "♥"
         },
         {
@@ -29088,75 +29081,10 @@
           "symbol": "♥"
         },
         {
-          "id": "D12",
-          "suit": "D",
-          "rank": 12,
-          "name": "Q",
-          "symbol": "♦"
-        },
-        {
           "id": "D9",
           "suit": "D",
           "rank": 9,
           "name": "9",
-          "symbol": "♦"
-        },
-        {
-          "id": "C14",
-          "suit": "C",
-          "rank": 14,
-          "name": "A",
-          "symbol": "♣"
-        },
-        {
-          "id": "C6",
-          "suit": "C",
-          "rank": 6,
-          "name": "6",
-          "symbol": "♣"
-        },
-        {
-          "id": "C2",
-          "suit": "C",
-          "rank": 2,
-          "name": "2",
-          "symbol": "♣"
-        }
-      ],
-      "W": [
-        {
-          "id": "S9",
-          "suit": "S",
-          "rank": 9,
-          "name": "9",
-          "symbol": "♠"
-        },
-        {
-          "id": "H14",
-          "suit": "H",
-          "rank": 14,
-          "name": "A",
-          "symbol": "♥"
-        },
-        {
-          "id": "H12",
-          "suit": "H",
-          "rank": 12,
-          "name": "Q",
-          "symbol": "♥"
-        },
-        {
-          "id": "D14",
-          "suit": "D",
-          "rank": 14,
-          "name": "A",
-          "symbol": "♦"
-        },
-        {
-          "id": "D10",
-          "suit": "D",
-          "rank": 10,
-          "name": "10",
           "symbol": "♦"
         },
         {
@@ -29167,24 +29095,10 @@
           "symbol": "♦"
         },
         {
-          "id": "D4",
-          "suit": "D",
-          "rank": 4,
-          "name": "4",
-          "symbol": "♦"
-        },
-        {
           "id": "D3",
           "suit": "D",
           "rank": 3,
           "name": "3",
-          "symbol": "♦"
-        },
-        {
-          "id": "D2",
-          "suit": "D",
-          "rank": 2,
-          "name": "2",
           "symbol": "♦"
         },
         {
@@ -29195,24 +29109,110 @@
           "symbol": "♣"
         },
         {
-          "id": "C12",
+          "id": "C10",
           "suit": "C",
-          "rank": 12,
-          "name": "Q",
+          "rank": 10,
+          "name": "10",
           "symbol": "♣"
         },
         {
-          "id": "C8",
+          "id": "C6",
           "suit": "C",
-          "rank": 8,
-          "name": "8",
+          "rank": 6,
+          "name": "6",
           "symbol": "♣"
+        }
+      ],
+      "W": [
+        {
+          "id": "S11",
+          "suit": "S",
+          "rank": 11,
+          "name": "J",
+          "symbol": "♠"
         },
         {
-          "id": "C7",
-          "suit": "C",
+          "id": "S10",
+          "suit": "S",
+          "rank": 10,
+          "name": "10",
+          "symbol": "♠"
+        },
+        {
+          "id": "S9",
+          "suit": "S",
+          "rank": 9,
+          "name": "9",
+          "symbol": "♠"
+        },
+        {
+          "id": "S7",
+          "suit": "S",
           "rank": 7,
           "name": "7",
+          "symbol": "♠"
+        },
+        {
+          "id": "S3",
+          "suit": "S",
+          "rank": 3,
+          "name": "3",
+          "symbol": "♠"
+        },
+        {
+          "id": "H14",
+          "suit": "H",
+          "rank": 14,
+          "name": "A",
+          "symbol": "♥"
+        },
+        {
+          "id": "H11",
+          "suit": "H",
+          "rank": 11,
+          "name": "J",
+          "symbol": "♥"
+        },
+        {
+          "id": "H8",
+          "suit": "H",
+          "rank": 8,
+          "name": "8",
+          "symbol": "♥"
+        },
+        {
+          "id": "D14",
+          "suit": "D",
+          "rank": 14,
+          "name": "A",
+          "symbol": "♦"
+        },
+        {
+          "id": "D13",
+          "suit": "D",
+          "rank": 13,
+          "name": "K",
+          "symbol": "♦"
+        },
+        {
+          "id": "D12",
+          "suit": "D",
+          "rank": 12,
+          "name": "Q",
+          "symbol": "♦"
+        },
+        {
+          "id": "D11",
+          "suit": "D",
+          "rank": 11,
+          "name": "J",
+          "symbol": "♦"
+        },
+        {
+          "id": "C9",
+          "suit": "C",
+          "rank": 9,
+          "name": "9",
           "symbol": "♣"
         }
       ]
@@ -29220,39 +29220,23 @@
     "biddingHistory": [
       {
         "seat": "W",
-        "bid": "1D"
-      },
-      {
-        "seat": "N",
-        "bid": "P"
-      },
-      {
-        "seat": "E",
-        "bid": "P"
-      },
-      {
-        "seat": "S",
-        "bid": "X"
-      },
-      {
-        "seat": "W",
-        "bid": "P"
-      },
-      {
-        "seat": "N",
         "bid": "1S"
       },
       {
-        "seat": "E",
+        "seat": "N",
         "bid": "P"
+      },
+      {
+        "seat": "E",
+        "bid": "1NT"
       },
       {
         "seat": "S",
-        "bid": "2NT"
+        "bid": "P"
       },
       {
         "seat": "W",
-        "bid": "P"
+        "bid": "2D"
       },
       {
         "seat": "N",
@@ -29260,55 +29244,29 @@
       },
       {
         "seat": "E",
+        "bid": "P"
+      },
+      {
+        "seat": "S",
         "bid": "P"
       }
     ],
     "contract": {
-      "bid": "2NT",
+      "bid": "2D",
       "level": 2,
-      "suit": "NT",
+      "suit": "D",
       "multiplier": 1,
-      "declarer": "S",
-      "dummy": "N",
-      "openingLeader": "W",
+      "declarer": "W",
+      "dummy": "E",
+      "openingLeader": "N",
       "targetTricks": 8,
-      "team": "NS"
+      "team": "EW"
     },
     "currentTrick": [],
     "lastCompletedTrick": {
       "trick": [
         {
-          "seat": "N",
-          "card": {
-            "id": "C11",
-            "suit": "C",
-            "rank": 11,
-            "name": "J",
-            "symbol": "♣"
-          }
-        },
-        {
-          "seat": "E",
-          "card": {
-            "id": "D8",
-            "suit": "D",
-            "rank": 8,
-            "name": "8",
-            "symbol": "♦"
-          }
-        },
-        {
           "seat": "S",
-          "card": {
-            "id": "C6",
-            "suit": "C",
-            "rank": 6,
-            "name": "6",
-            "symbol": "♣"
-          }
-        },
-        {
-          "seat": "W",
           "card": {
             "id": "C13",
             "suit": "C",
@@ -29316,36 +29274,296 @@
             "name": "K",
             "symbol": "♣"
           }
+        },
+        {
+          "seat": "W",
+          "card": {
+            "id": "S10",
+            "suit": "S",
+            "rank": 10,
+            "name": "10",
+            "symbol": "♠"
+          }
+        },
+        {
+          "seat": "N",
+          "card": {
+            "id": "C14",
+            "suit": "C",
+            "rank": 14,
+            "name": "A",
+            "symbol": "♣"
+          }
+        },
+        {
+          "seat": "E",
+          "card": {
+            "id": "C11",
+            "suit": "C",
+            "rank": 11,
+            "name": "J",
+            "symbol": "♣"
+          }
         }
       ],
-      "winner": "W",
+      "winner": "N",
       "ledSuit": "C"
     },
     "ledSuit": null,
     "tricksWon": {
-      "NS": 11,
-      "EW": 2
+      "NS": 2,
+      "EW": 11
     },
     "trickHistory": [
       {
         "trick": [
           {
+            "seat": "N",
+            "card": {
+              "id": "S13",
+              "suit": "S",
+              "rank": 13,
+              "name": "K",
+              "symbol": "♠"
+            }
+          },
+          {
+            "seat": "E",
+            "card": {
+              "id": "S14",
+              "suit": "S",
+              "rank": 14,
+              "name": "A",
+              "symbol": "♠"
+            }
+          },
+          {
+            "seat": "S",
+            "card": {
+              "id": "S4",
+              "suit": "S",
+              "rank": 4,
+              "name": "4",
+              "symbol": "♠"
+            }
+          },
+          {
             "seat": "W",
             "card": {
-              "id": "H12",
-              "suit": "H",
+              "id": "S3",
+              "suit": "S",
+              "rank": 3,
+              "name": "3",
+              "symbol": "♠"
+            }
+          }
+        ],
+        "winner": "E",
+        "ledSuit": "S"
+      },
+      {
+        "trick": [
+          {
+            "seat": "E",
+            "card": {
+              "id": "D2",
+              "suit": "D",
+              "rank": 2,
+              "name": "2",
+              "symbol": "♦"
+            }
+          },
+          {
+            "seat": "S",
+            "card": {
+              "id": "D3",
+              "suit": "D",
+              "rank": 3,
+              "name": "3",
+              "symbol": "♦"
+            }
+          },
+          {
+            "seat": "W",
+            "card": {
+              "id": "D14",
+              "suit": "D",
+              "rank": 14,
+              "name": "A",
+              "symbol": "♦"
+            }
+          },
+          {
+            "seat": "N",
+            "card": {
+              "id": "D5",
+              "suit": "D",
+              "rank": 5,
+              "name": "5",
+              "symbol": "♦"
+            }
+          }
+        ],
+        "winner": "W",
+        "ledSuit": "D"
+      },
+      {
+        "trick": [
+          {
+            "seat": "W",
+            "card": {
+              "id": "D13",
+              "suit": "D",
+              "rank": 13,
+              "name": "K",
+              "symbol": "♦"
+            }
+          },
+          {
+            "seat": "N",
+            "card": {
+              "id": "D6",
+              "suit": "D",
+              "rank": 6,
+              "name": "6",
+              "symbol": "♦"
+            }
+          },
+          {
+            "seat": "E",
+            "card": {
+              "id": "D4",
+              "suit": "D",
+              "rank": 4,
+              "name": "4",
+              "symbol": "♦"
+            }
+          },
+          {
+            "seat": "S",
+            "card": {
+              "id": "D7",
+              "suit": "D",
+              "rank": 7,
+              "name": "7",
+              "symbol": "♦"
+            }
+          }
+        ],
+        "winner": "W",
+        "ledSuit": "D"
+      },
+      {
+        "trick": [
+          {
+            "seat": "W",
+            "card": {
+              "id": "D12",
+              "suit": "D",
               "rank": 12,
               "name": "Q",
+              "symbol": "♦"
+            }
+          },
+          {
+            "seat": "N",
+            "card": {
+              "id": "D8",
+              "suit": "D",
+              "rank": 8,
+              "name": "8",
+              "symbol": "♦"
+            }
+          },
+          {
+            "seat": "E",
+            "card": {
+              "id": "C3",
+              "suit": "C",
+              "rank": 3,
+              "name": "3",
+              "symbol": "♣"
+            }
+          },
+          {
+            "seat": "S",
+            "card": {
+              "id": "D9",
+              "suit": "D",
+              "rank": 9,
+              "name": "9",
+              "symbol": "♦"
+            }
+          }
+        ],
+        "winner": "W",
+        "ledSuit": "D"
+      },
+      {
+        "trick": [
+          {
+            "seat": "W",
+            "card": {
+              "id": "H14",
+              "suit": "H",
+              "rank": 14,
+              "name": "A",
               "symbol": "♥"
             }
           },
           {
             "seat": "N",
             "card": {
-              "id": "H13",
+              "id": "H2",
               "suit": "H",
-              "rank": 13,
-              "name": "K",
+              "rank": 2,
+              "name": "2",
+              "symbol": "♥"
+            }
+          },
+          {
+            "seat": "E",
+            "card": {
+              "id": "H5",
+              "suit": "H",
+              "rank": 5,
+              "name": "5",
+              "symbol": "♥"
+            }
+          },
+          {
+            "seat": "S",
+            "card": {
+              "id": "H4",
+              "suit": "H",
+              "rank": 4,
+              "name": "4",
+              "symbol": "♥"
+            }
+          }
+        ],
+        "winner": "W",
+        "ledSuit": "H"
+      },
+      {
+        "trick": [
+          {
+            "seat": "W",
+            "card": {
+              "id": "H11",
+              "suit": "H",
+              "rank": 11,
+              "name": "J",
+              "symbol": "♥"
+            }
+          },
+          {
+            "seat": "N",
+            "card": {
+              "id": "H3",
+              "suit": "H",
+              "rank": 3,
+              "name": "3",
               "symbol": "♥"
             }
           },
@@ -29362,56 +29580,10 @@
           {
             "seat": "S",
             "card": {
-              "id": "H4",
-              "suit": "H",
-              "rank": 4,
-              "name": "4",
-              "symbol": "♥"
-            }
-          }
-        ],
-        "winner": "N",
-        "ledSuit": "H"
-      },
-      {
-        "trick": [
-          {
-            "seat": "N",
-            "card": {
               "id": "H10",
               "suit": "H",
               "rank": 10,
               "name": "10",
-              "symbol": "♥"
-            }
-          },
-          {
-            "seat": "E",
-            "card": {
-              "id": "H3",
-              "suit": "H",
-              "rank": 3,
-              "name": "3",
-              "symbol": "♥"
-            }
-          },
-          {
-            "seat": "S",
-            "card": {
-              "id": "H7",
-              "suit": "H",
-              "rank": 7,
-              "name": "7",
-              "symbol": "♥"
-            }
-          },
-          {
-            "seat": "W",
-            "card": {
-              "id": "H14",
-              "suit": "H",
-              "rank": 14,
-              "name": "A",
               "symbol": "♥"
             }
           }
@@ -29424,16 +29596,6 @@
           {
             "seat": "W",
             "card": {
-              "id": "D2",
-              "suit": "D",
-              "rank": 2,
-              "name": "2",
-              "symbol": "♦"
-            }
-          },
-          {
-            "seat": "N",
-            "card": {
               "id": "D11",
               "suit": "D",
               "rank": 11,
@@ -29442,33 +29604,73 @@
             }
           },
           {
+            "seat": "N",
+            "card": {
+              "id": "D10",
+              "suit": "D",
+              "rank": 10,
+              "name": "10",
+              "symbol": "♦"
+            }
+          },
+          {
             "seat": "E",
             "card": {
-              "id": "D5",
-              "suit": "D",
-              "rank": 5,
-              "name": "5",
-              "symbol": "♦"
+              "id": "C4",
+              "suit": "C",
+              "rank": 4,
+              "name": "4",
+              "symbol": "♣"
             }
           },
           {
             "seat": "S",
             "card": {
-              "id": "D9",
-              "suit": "D",
-              "rank": 9,
-              "name": "9",
-              "symbol": "♦"
+              "id": "C6",
+              "suit": "C",
+              "rank": 6,
+              "name": "6",
+              "symbol": "♣"
             }
           }
         ],
-        "winner": "N",
+        "winner": "W",
         "ledSuit": "D"
       },
       {
         "trick": [
           {
+            "seat": "W",
+            "card": {
+              "id": "H8",
+              "suit": "H",
+              "rank": 8,
+              "name": "8",
+              "symbol": "♥"
+            }
+          },
+          {
             "seat": "N",
+            "card": {
+              "id": "H7",
+              "suit": "H",
+              "rank": 7,
+              "name": "7",
+              "symbol": "♥"
+            }
+          },
+          {
+            "seat": "E",
+            "card": {
+              "id": "H13",
+              "suit": "H",
+              "rank": 13,
+              "name": "K",
+              "symbol": "♥"
+            }
+          },
+          {
+            "seat": "S",
             "card": {
               "id": "S2",
               "suit": "S",
@@ -29476,7 +29678,105 @@
               "name": "2",
               "symbol": "♠"
             }
+          }
+        ],
+        "winner": "E",
+        "ledSuit": "H"
+      },
+      {
+        "trick": [
+          {
+            "seat": "E",
+            "card": {
+              "id": "H12",
+              "suit": "H",
+              "rank": 12,
+              "name": "Q",
+              "symbol": "♥"
+            }
           },
+          {
+            "seat": "S",
+            "card": {
+              "id": "S8",
+              "suit": "S",
+              "rank": 8,
+              "name": "8",
+              "symbol": "♠"
+            }
+          },
+          {
+            "seat": "W",
+            "card": {
+              "id": "C9",
+              "suit": "C",
+              "rank": 9,
+              "name": "9",
+              "symbol": "♣"
+            }
+          },
+          {
+            "seat": "N",
+            "card": {
+              "id": "C2",
+              "suit": "C",
+              "rank": 2,
+              "name": "2",
+              "symbol": "♣"
+            }
+          }
+        ],
+        "winner": "E",
+        "ledSuit": "H"
+      },
+      {
+        "trick": [
+          {
+            "seat": "E",
+            "card": {
+              "id": "H9",
+              "suit": "H",
+              "rank": 9,
+              "name": "9",
+              "symbol": "♥"
+            }
+          },
+          {
+            "seat": "S",
+            "card": {
+              "id": "C10",
+              "suit": "C",
+              "rank": 10,
+              "name": "10",
+              "symbol": "♣"
+            }
+          },
+          {
+            "seat": "W",
+            "card": {
+              "id": "S7",
+              "suit": "S",
+              "rank": 7,
+              "name": "7",
+              "symbol": "♠"
+            }
+          },
+          {
+            "seat": "N",
+            "card": {
+              "id": "C7",
+              "suit": "C",
+              "rank": 7,
+              "name": "7",
+              "symbol": "♣"
+            }
+          }
+        ],
+        "winner": "E",
+        "ledSuit": "H"
+      },
+      {
+        "trick": [
           {
             "seat": "E",
             "card": {
@@ -29490,10 +29790,10 @@
           {
             "seat": "S",
             "card": {
-              "id": "S14",
+              "id": "S5",
               "suit": "S",
-              "rank": 14,
-              "name": "A",
+              "rank": 5,
+              "name": "5",
               "symbol": "♠"
             }
           },
@@ -29506,61 +29806,25 @@
               "name": "9",
               "symbol": "♠"
             }
-          }
-        ],
-        "winner": "S",
-        "ledSuit": "S"
-      },
-      {
-        "trick": [
-          {
-            "seat": "S",
-            "card": {
-              "id": "S12",
-              "suit": "S",
-              "rank": 12,
-              "name": "Q",
-              "symbol": "♠"
-            }
-          },
-          {
-            "seat": "W",
-            "card": {
-              "id": "D3",
-              "suit": "D",
-              "rank": 3,
-              "name": "3",
-              "symbol": "♦"
-            }
           },
           {
             "seat": "N",
             "card": {
-              "id": "S4",
-              "suit": "S",
-              "rank": 4,
-              "name": "4",
-              "symbol": "♠"
-            }
-          },
-          {
-            "seat": "E",
-            "card": {
-              "id": "S7",
-              "suit": "S",
-              "rank": 7,
-              "name": "7",
-              "symbol": "♠"
+              "id": "C8",
+              "suit": "C",
+              "rank": 8,
+              "name": "8",
+              "symbol": "♣"
             }
           }
         ],
-        "winner": "S",
+        "winner": "W",
         "ledSuit": "S"
       },
       {
         "trick": [
           {
-            "seat": "S",
+            "seat": "W",
             "card": {
               "id": "S11",
               "suit": "S",
@@ -29570,141 +29834,13 @@
             }
           },
           {
-            "seat": "W",
+            "seat": "N",
             "card": {
-              "id": "C7",
+              "id": "C12",
               "suit": "C",
-              "rank": 7,
-              "name": "7",
+              "rank": 12,
+              "name": "Q",
               "symbol": "♣"
-            }
-          },
-          {
-            "seat": "N",
-            "card": {
-              "id": "S5",
-              "suit": "S",
-              "rank": 5,
-              "name": "5",
-              "symbol": "♠"
-            }
-          },
-          {
-            "seat": "E",
-            "card": {
-              "id": "S10",
-              "suit": "S",
-              "rank": 10,
-              "name": "10",
-              "symbol": "♠"
-            }
-          }
-        ],
-        "winner": "S",
-        "ledSuit": "S"
-      },
-      {
-        "trick": [
-          {
-            "seat": "S",
-            "card": {
-              "id": "S3",
-              "suit": "S",
-              "rank": 3,
-              "name": "3",
-              "symbol": "♠"
-            }
-          },
-          {
-            "seat": "W",
-            "card": {
-              "id": "C8",
-              "suit": "C",
-              "rank": 8,
-              "name": "8",
-              "symbol": "♣"
-            }
-          },
-          {
-            "seat": "N",
-            "card": {
-              "id": "S13",
-              "suit": "S",
-              "rank": 13,
-              "name": "K",
-              "symbol": "♠"
-            }
-          },
-          {
-            "seat": "E",
-            "card": {
-              "id": "H5",
-              "suit": "H",
-              "rank": 5,
-              "name": "5",
-              "symbol": "♥"
-            }
-          }
-        ],
-        "winner": "N",
-        "ledSuit": "S"
-      },
-      {
-        "trick": [
-          {
-            "seat": "N",
-            "card": {
-              "id": "S8",
-              "suit": "S",
-              "rank": 8,
-              "name": "8",
-              "symbol": "♠"
-            }
-          },
-          {
-            "seat": "E",
-            "card": {
-              "id": "H8",
-              "suit": "H",
-              "rank": 8,
-              "name": "8",
-              "symbol": "♥"
-            }
-          },
-          {
-            "seat": "S",
-            "card": {
-              "id": "C2",
-              "suit": "C",
-              "rank": 2,
-              "name": "2",
-              "symbol": "♣"
-            }
-          },
-          {
-            "seat": "W",
-            "card": {
-              "id": "D4",
-              "suit": "D",
-              "rank": 4,
-              "name": "4",
-              "symbol": "♦"
-            }
-          }
-        ],
-        "winner": "N",
-        "ledSuit": "S"
-      },
-      {
-        "trick": [
-          {
-            "seat": "N",
-            "card": {
-              "id": "H2",
-              "suit": "H",
-              "rank": 2,
-              "name": "2",
-              "symbol": "♥"
             }
           },
           {
@@ -29720,77 +29856,41 @@
           {
             "seat": "S",
             "card": {
-              "id": "H11",
-              "suit": "H",
-              "rank": 11,
-              "name": "J",
-              "symbol": "♥"
-            }
-          },
-          {
-            "seat": "W",
-            "card": {
-              "id": "D14",
-              "suit": "D",
-              "rank": 14,
-              "name": "A",
-              "symbol": "♦"
+              "id": "S12",
+              "suit": "S",
+              "rank": 12,
+              "name": "Q",
+              "symbol": "♠"
             }
           }
         ],
         "winner": "S",
-        "ledSuit": "H"
+        "ledSuit": "S"
       },
       {
         "trick": [
           {
             "seat": "S",
             "card": {
-              "id": "H9",
-              "suit": "H",
-              "rank": 9,
-              "name": "9",
-              "symbol": "♥"
+              "id": "C13",
+              "suit": "C",
+              "rank": 13,
+              "name": "K",
+              "symbol": "♣"
             }
           },
           {
             "seat": "W",
             "card": {
-              "id": "D7",
-              "suit": "D",
-              "rank": 7,
-              "name": "7",
-              "symbol": "♦"
+              "id": "S10",
+              "suit": "S",
+              "rank": 10,
+              "name": "10",
+              "symbol": "♠"
             }
           },
           {
             "seat": "N",
-            "card": {
-              "id": "C3",
-              "suit": "C",
-              "rank": 3,
-              "name": "3",
-              "symbol": "♣"
-            }
-          },
-          {
-            "seat": "E",
-            "card": {
-              "id": "C10",
-              "suit": "C",
-              "rank": 10,
-              "name": "10",
-              "symbol": "♣"
-            }
-          }
-        ],
-        "winner": "S",
-        "ledSuit": "H"
-      },
-      {
-        "trick": [
-          {
-            "seat": "S",
             "card": {
               "id": "C14",
               "suit": "C",
@@ -29800,89 +29900,7 @@
             }
           },
           {
-            "seat": "W",
-            "card": {
-              "id": "C12",
-              "suit": "C",
-              "rank": 12,
-              "name": "Q",
-              "symbol": "♣"
-            }
-          },
-          {
-            "seat": "N",
-            "card": {
-              "id": "C9",
-              "suit": "C",
-              "rank": 9,
-              "name": "9",
-              "symbol": "♣"
-            }
-          },
-          {
             "seat": "E",
-            "card": {
-              "id": "C4",
-              "suit": "C",
-              "rank": 4,
-              "name": "4",
-              "symbol": "♣"
-            }
-          }
-        ],
-        "winner": "S",
-        "ledSuit": "C"
-      },
-      {
-        "trick": [
-          {
-            "seat": "S",
-            "card": {
-              "id": "D12",
-              "suit": "D",
-              "rank": 12,
-              "name": "Q",
-              "symbol": "♦"
-            }
-          },
-          {
-            "seat": "W",
-            "card": {
-              "id": "D10",
-              "suit": "D",
-              "rank": 10,
-              "name": "10",
-              "symbol": "♦"
-            }
-          },
-          {
-            "seat": "N",
-            "card": {
-              "id": "D13",
-              "suit": "D",
-              "rank": 13,
-              "name": "K",
-              "symbol": "♦"
-            }
-          },
-          {
-            "seat": "E",
-            "card": {
-              "id": "D6",
-              "suit": "D",
-              "rank": 6,
-              "name": "6",
-              "symbol": "♦"
-            }
-          }
-        ],
-        "winner": "N",
-        "ledSuit": "D"
-      },
-      {
-        "trick": [
-          {
-            "seat": "N",
             "card": {
               "id": "C11",
               "suit": "C",
@@ -29890,47 +29908,17 @@
               "name": "J",
               "symbol": "♣"
             }
-          },
-          {
-            "seat": "E",
-            "card": {
-              "id": "D8",
-              "suit": "D",
-              "rank": 8,
-              "name": "8",
-              "symbol": "♦"
-            }
-          },
-          {
-            "seat": "S",
-            "card": {
-              "id": "C6",
-              "suit": "C",
-              "rank": 6,
-              "name": "6",
-              "symbol": "♣"
-            }
-          },
-          {
-            "seat": "W",
-            "card": {
-              "id": "C13",
-              "suit": "C",
-              "rank": 13,
-              "name": "K",
-              "symbol": "♣"
-            }
           }
         ],
-        "winner": "W",
+        "winner": "N",
         "ledSuit": "C"
       }
     ],
     "rubberScore": {
       "gameIndex": 2,
       "belowLine": {
-        "NS": 70,
-        "EW": 0
+        "NS": 0,
+        "EW": 40
       },
       "gamesWon": {
         "NS": 1,
@@ -29943,14 +29931,86 @@
       "roundsHistory": [
         {
           "contract": {
-            "bid": "3C",
+            "bid": "3NT",
             "level": 3,
-            "suit": "C",
+            "suit": "NT",
             "multiplier": 1,
-            "declarer": "N",
-            "dummy": "S",
-            "openingLeader": "E",
+            "declarer": "E",
+            "dummy": "W",
+            "openingLeader": "S",
             "targetTricks": 9,
+            "team": "EW"
+          },
+          "tricksWon": {
+            "NS": 6,
+            "EW": 7
+          },
+          "score": {
+            "team": "NS",
+            "isMade": false,
+            "belowLine": 0,
+            "aboveLine": 100,
+            "aboveLineByTeam": {
+              "NS": 100,
+              "EW": 0
+            },
+            "honors": null,
+            "honorsByTeam": {
+              "NS": 0,
+              "EW": 0
+            },
+            "pointsDeclarer": 0,
+            "pointsDefenders": 100,
+            "overtricks": 0,
+            "undertricks": 2
+          }
+        },
+        {
+          "contract": {
+            "bid": "1S",
+            "level": 1,
+            "suit": "S",
+            "multiplier": 2,
+            "declarer": "W",
+            "dummy": "E",
+            "openingLeader": "N",
+            "targetTricks": 7,
+            "team": "EW"
+          },
+          "tricksWon": {
+            "NS": 2,
+            "EW": 11
+          },
+          "score": {
+            "team": "EW",
+            "isMade": true,
+            "belowLine": 60,
+            "aboveLine": 450,
+            "aboveLineByTeam": {
+              "NS": 0,
+              "EW": 450
+            },
+            "honors": null,
+            "honorsByTeam": {
+              "NS": 0,
+              "EW": 0
+            },
+            "pointsDeclarer": 510,
+            "pointsDefenders": 0,
+            "overtricks": 4,
+            "undertricks": 0
+          }
+        },
+        {
+          "contract": {
+            "bid": "4D",
+            "level": 4,
+            "suit": "D",
+            "multiplier": 2,
+            "declarer": "S",
+            "dummy": "N",
+            "openingLeader": "W",
+            "targetTricks": 10,
             "team": "NS"
           },
           "tricksWon": {
@@ -29960,10 +30020,10 @@
           "score": {
             "team": "NS",
             "isMade": true,
-            "belowLine": 60,
-            "aboveLine": 40,
+            "belowLine": 160,
+            "aboveLine": 150,
             "aboveLineByTeam": {
-              "NS": 40,
+              "NS": 150,
               "EW": 0
             },
             "honors": null,
@@ -29971,9 +30031,9 @@
               "NS": 0,
               "EW": 0
             },
-            "pointsDeclarer": 100,
+            "pointsDeclarer": 310,
             "pointsDefenders": 0,
-            "overtricks": 2,
+            "overtricks": 1,
             "undertricks": 0
           }
         },
@@ -29983,103 +30043,37 @@
             "level": 2,
             "suit": "D",
             "multiplier": 1,
-            "declarer": "E",
-            "dummy": "W",
-            "openingLeader": "S",
+            "declarer": "W",
+            "dummy": "E",
+            "openingLeader": "N",
             "targetTricks": 8,
             "team": "EW"
           },
           "tricksWon": {
-            "NS": 3,
-            "EW": 10
+            "NS": 2,
+            "EW": 11
           },
           "score": {
             "team": "EW",
             "isMade": true,
             "belowLine": 40,
-            "aboveLine": 40,
+            "aboveLine": 60,
             "aboveLineByTeam": {
               "NS": 0,
-              "EW": 40
+              "EW": 160
             },
-            "honors": null,
+            "honors": {
+              "seat": "W",
+              "team": "EW",
+              "count": 4,
+              "type": "FOUR_TRUMP_HONORS",
+              "points": 100
+            },
             "honorsByTeam": {
               "NS": 0,
-              "EW": 0
+              "EW": 100
             },
-            "pointsDeclarer": 80,
-            "pointsDefenders": 0,
-            "overtricks": 2,
-            "undertricks": 0
-          }
-        },
-        {
-          "contract": {
-            "bid": "2H",
-            "level": 2,
-            "suit": "H",
-            "multiplier": 2,
-            "declarer": "S",
-            "dummy": "N",
-            "openingLeader": "W",
-            "targetTricks": 8,
-            "team": "NS"
-          },
-          "tricksWon": {
-            "NS": 13,
-            "EW": 0
-          },
-          "score": {
-            "team": "NS",
-            "isMade": true,
-            "belowLine": 120,
-            "aboveLine": 550,
-            "aboveLineByTeam": {
-              "NS": 550,
-              "EW": 0
-            },
-            "honors": null,
-            "honorsByTeam": {
-              "NS": 0,
-              "EW": 0
-            },
-            "pointsDeclarer": 670,
-            "pointsDefenders": 0,
-            "overtricks": 5,
-            "undertricks": 0
-          }
-        },
-        {
-          "contract": {
-            "bid": "2NT",
-            "level": 2,
-            "suit": "NT",
-            "multiplier": 1,
-            "declarer": "S",
-            "dummy": "N",
-            "openingLeader": "W",
-            "targetTricks": 8,
-            "team": "NS"
-          },
-          "tricksWon": {
-            "NS": 11,
-            "EW": 2
-          },
-          "score": {
-            "team": "NS",
-            "isMade": true,
-            "belowLine": 70,
-            "aboveLine": 90,
-            "aboveLineByTeam": {
-              "NS": 90,
-              "EW": 0
-            },
-            "honors": null,
-            "honorsByTeam": {
-              "NS": 0,
-              "EW": 0
-            },
-            "pointsDeclarer": 160,
+            "pointsDeclarer": 200,
             "pointsDefenders": 0,
             "overtricks": 3,
             "undertricks": 0
@@ -30090,175 +30084,200 @@
     "chat": [
       {
         "sender": "System",
-        "text": "North bid 1H",
-        "timestamp": 1798681402237
+        "text": "North bid 1NT",
+        "timestamp": 1798684813512
       },
       {
         "sender": "System",
-        "text": "East bid 2H",
-        "timestamp": 1798681403153
+        "text": "East bid 3NT",
+        "timestamp": 1798684814418
       },
       {
         "sender": "System",
         "text": "South bid P",
-        "timestamp": 1798681404062
+        "timestamp": 1798684815338
       },
       {
         "sender": "System",
         "text": "West bid P",
-        "timestamp": 1798681404984
+        "timestamp": 1798684843061
       },
       {
         "sender": "System",
-        "text": "North bid 3C",
-        "timestamp": 1798681440655
+        "text": "North bid P",
+        "timestamp": 1798684843973
       },
       {
         "sender": "System",
         "text": "East bid P",
-        "timestamp": 1798681441567
+        "timestamp": 1798685053214
       },
       {
         "sender": "System",
-        "text": "South bid P",
-        "timestamp": 1798681442483
-      },
-      {
-        "sender": "System",
-        "text": "West bid P",
-        "timestamp": 1798681443405
-      },
-      {
-        "sender": "System",
-        "text": "East bid 1D",
-        "timestamp": 1798681565477
-      },
-      {
-        "sender": "System",
-        "text": "South bid P",
-        "timestamp": 1798681566390
-      },
-      {
-        "sender": "System",
-        "text": "West bid 1H",
-        "timestamp": 1798681567304
-      },
-      {
-        "sender": "System",
-        "text": "North bid P",
-        "timestamp": 1798681569316
-      },
-      {
-        "sender": "System",
-        "text": "East bid 2D",
-        "timestamp": 1798681570230
-      },
-      {
-        "sender": "System",
-        "text": "South bid P",
-        "timestamp": 1798681571147
-      },
-      {
-        "sender": "System",
-        "text": "West bid P",
-        "timestamp": 1798681572054
-      },
-      {
-        "sender": "System",
-        "text": "North bid P",
-        "timestamp": 1798681576531
-      },
-      {
-        "sender": "System",
-        "text": "South bid 1H",
-        "timestamp": 1798681648419
+        "text": "South bid 1D",
+        "timestamp": 1798685054131
       },
       {
         "sender": "System",
         "text": "West bid 1S",
-        "timestamp": 1798681649338
+        "timestamp": 1798685068599
       },
       {
         "sender": "System",
-        "text": "North bid 2H",
-        "timestamp": 1798681659286
+        "text": "North bid X (Negative Double)",
+        "timestamp": 1798685069512
       },
       {
         "sender": "System",
-        "text": "East bid X (Responsive Double)",
-        "timestamp": 1798681660195
+        "text": "East bid P",
+        "timestamp": 1798685070426
       },
       {
         "sender": "System",
         "text": "South bid P",
-        "timestamp": 1798681661101
+        "timestamp": 1798685071342
       },
       {
         "sender": "System",
         "text": "West bid P",
-        "timestamp": 1798681662008
+        "timestamp": 1798685080622
       },
       {
         "sender": "System",
-        "text": "North bid P",
-        "timestamp": 1798681667565
-      },
-      {
-        "sender": "System",
-        "text": "West bid 1D",
-        "timestamp": 1798681831707
-      },
-      {
-        "sender": "System",
-        "text": "North bid P",
-        "timestamp": 1798681844885
-      },
-      {
-        "sender": "System",
-        "text": "East bid P",
-        "timestamp": 1798681845793
-      },
-      {
-        "sender": "System",
-        "text": "South bid X (Reopening Double)",
-        "timestamp": 1798681846704
+        "text": "South bid 1D",
+        "timestamp": 1798685217049
       },
       {
         "sender": "System",
         "text": "West bid P",
-        "timestamp": 1798681847618
+        "timestamp": 1798685227060
       },
       {
         "sender": "System",
-        "text": "North bid 1S",
-        "timestamp": 1798681851766
+        "text": "North bid 1H",
+        "timestamp": 1798685227968
       },
       {
         "sender": "System",
         "text": "East bid P",
-        "timestamp": 1798681852679
+        "timestamp": 1798685228883
       },
       {
         "sender": "System",
-        "text": "South bid 2NT (Jacoby 2NT)",
-        "timestamp": 1798681853584
+        "text": "South bid 2D",
+        "timestamp": 1798685229791
       },
       {
         "sender": "System",
         "text": "West bid P",
-        "timestamp": 1798681854502
+        "timestamp": 1798685237622
       },
       {
         "sender": "System",
         "text": "North bid P",
-        "timestamp": 1798681872734
+        "timestamp": 1798685238529
+      },
+      {
+        "sender": "System",
+        "text": "East bid X (Reopening Double)",
+        "timestamp": 1798685239442
+      },
+      {
+        "sender": "System",
+        "text": "South bid 3D",
+        "timestamp": 1798685240365
+      },
+      {
+        "sender": "System",
+        "text": "West bid P",
+        "timestamp": 1798685246856
+      },
+      {
+        "sender": "System",
+        "text": "North bid P",
+        "timestamp": 1798685247771
+      },
+      {
+        "sender": "System",
+        "text": "East bid X (Reopening Double)",
+        "timestamp": 1798685248685
+      },
+      {
+        "sender": "System",
+        "text": "South bid 4D",
+        "timestamp": 1798685249603
+      },
+      {
+        "sender": "System",
+        "text": "West bid P",
+        "timestamp": 1798685332595
+      },
+      {
+        "sender": "System",
+        "text": "North bid P",
+        "timestamp": 1798685333517
+      },
+      {
+        "sender": "System",
+        "text": "East bid X (Reopening Double)",
+        "timestamp": 1798685334426
+      },
+      {
+        "sender": "System",
+        "text": "South bid P",
+        "timestamp": 1798685335340
+      },
+      {
+        "sender": "System",
+        "text": "West bid P",
+        "timestamp": 1798685340257
+      },
+      {
+        "sender": "System",
+        "text": "North bid P",
+        "timestamp": 1798685341164
+      },
+      {
+        "sender": "System",
+        "text": "West bid 1S",
+        "timestamp": 1798685602851
+      },
+      {
+        "sender": "System",
+        "text": "North bid P",
+        "timestamp": 1798685603767
+      },
+      {
+        "sender": "System",
+        "text": "East bid 1NT",
+        "timestamp": 1798685604678
+      },
+      {
+        "sender": "System",
+        "text": "South bid P",
+        "timestamp": 1798685605594
+      },
+      {
+        "sender": "System",
+        "text": "West bid 2D",
+        "timestamp": 1798685626013
+      },
+      {
+        "sender": "System",
+        "text": "North bid P",
+        "timestamp": 1798685626923
       },
       {
         "sender": "System",
         "text": "East bid P",
-        "timestamp": 1798681873646
+        "timestamp": 1798685627839
+      },
+      {
+        "sender": "System",
+        "text": "South bid P",
+        "timestamp": 1798685628757
       }
     ],
-    "systemMessage": "Hand Finished! Contract Made. Score updated on Rubber Scorecard."
+    "systemMessage": "Hand Finished! Contract Made. West held 4 trump honours (+100 EW above the line). Score updated on Rubber Scorecard."
   }
 }

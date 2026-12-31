@@ -86,3 +86,22 @@ export function sortCardsBySuitOrder(cards, trumpSuit = null) {
     return b.rank - a.rank;
   });
 }
+
+const SEATS = ['N', 'E', 'S', 'W'];
+const DISPLAY_SLOTS = ['S', 'W', 'N', 'E']; // bottom=declarer, left=LHO, top=dummy, right=RHO
+
+export function getRelativeSlot(seat, declarer) {
+  if (!seat || !declarer) return seat;
+  const sIdx = SEATS.indexOf(seat);
+  const dIdx = SEATS.indexOf(declarer);
+  if (sIdx === -1 || dIdx === -1) return seat;
+  return DISPLAY_SLOTS[(sIdx - dIdx + 4) % 4];
+}
+
+export function getSeatForSlot(slot, declarer) {
+  if (!declarer) return slot;
+  const dIdx = SEATS.indexOf(declarer);
+  const offset = DISPLAY_SLOTS.indexOf(slot);
+  if (dIdx === -1 || offset === -1) return slot;
+  return SEATS[(dIdx + offset) % 4];
+}

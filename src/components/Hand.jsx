@@ -31,23 +31,19 @@ export default function Hand({
   trumpSuit = null
 }) {
   if (typeof cards === 'number') {
-    // Face-down cards
+    // Face-down cards (shown only during pre-game seating)
     const count = cards;
     return (
-      <div className="hand-container">
+      <div className="hand-container hand-backs">
         {Array.from({ length: count }).map((_, idx) => (
           <div
             key={idx}
             className="card-item card-back"
             style={{
-              background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
-              border: '1px solid rgba(255, 255, 255, 0.2)',
               marginLeft: idx === 0 ? 0 : '-32px'
             }}
           >
-            <div style={{ fontSize: '1rem', color: '#e5c158', opacity: 0.4, textAlign: 'center', marginTop: '30px' }}>
-              🂠
-            </div>
+            <div className="card-back-emblem">🂠</div>
           </div>
         ))}
       </div>
@@ -58,28 +54,13 @@ export default function Hand({
     return <div className="hand-container" style={{ color: '#94a3b8', fontSize: '0.8rem' }}>No cards left</div>;
   }
 
-  // SPECIAL DUMMY EXPOSED LAYOUT: Distinct columns (N/S) or rows (E/W) per suit!
+  // SPECIAL DUMMY EXPOSED LAYOUT: Horizontal columns per suit, trump on left, alternating colors
   if (isDummyExposed) {
     const suitGroups = groupCardsBySuit(cards);
     const suitOrdering = getSuitOrdering(trumpSuit);
-    const isVerticalLayout = seatKey === 'N' || seatKey === 'S';
 
     return (
-      <div
-        className="dummy-hand-container"
-        style={{
-          display: 'flex',
-          flexDirection: isVerticalLayout ? 'row' : 'column',
-          gap: '12px',
-          alignItems: 'center',
-          justify: 'center',
-          background: 'rgba(0, 0, 0, 0.35)',
-          border: '1px solid var(--gold-accent)',
-          borderRadius: '12px',
-          padding: '8px 12px',
-          boxShadow: '0 8px 25px rgba(0,0,0,0.5)'
-        }}
-      >
+      <div className="dummy-hand-container">
         {suitOrdering.map((suit) => {
           const suitCards = suitGroups[suit];
           if (!suitCards || suitCards.length === 0) return null;
@@ -87,29 +68,16 @@ export default function Hand({
           const isRed = suit === 'H' || suit === 'D';
 
           return (
-            <div
-              key={suit}
-              style={{
-                display: 'flex',
-                flexDirection: isVerticalLayout ? 'column' : 'row',
-                alignItems: 'center',
-                position: 'relative'
-              }}
-            >
+            <div key={suit} className="dummy-suit-column">
               {suitCards.map((card, idx) => {
                 const isPlayable = isMyTurn && legalPlays.some((c) => c.id === card.id);
 
                 return (
                   <div
                     key={card.id}
-                    className={`card-item ${isRed ? 'card-red' : 'card-black'} ${isPlayable ? 'playable' : 'disabled'}`}
+                    className={`card-item dummy-card ${isRed ? 'card-red' : 'card-black'} ${isPlayable ? 'playable' : 'disabled'}`}
                     style={{
-                      width: '46px',
-                      height: '68px',
-                      padding: '3px',
-                      fontSize: '0.75rem',
-                      marginTop: isVerticalLayout && idx > 0 ? '-42px' : 0,
-                      marginLeft: !isVerticalLayout && idx > 0 ? '-26px' : 0,
+                      marginTop: idx > 0 ? '-44px' : 0,
                       zIndex: idx + 1
                     }}
                     onClick={() => {
@@ -122,9 +90,7 @@ export default function Hand({
                       <span className="card-rank">{card.name}</span>
                       <span className="card-suit-sm">{SUIT_SYMBOLS[card.suit]}</span>
                     </div>
-                    <div className="card-center-suit" style={{ fontSize: '1rem' }}>
-                      {SUIT_SYMBOLS[card.suit]}
-                    </div>
+                    <div className="card-center-suit">{SUIT_SYMBOLS[card.suit]}</div>
                   </div>
                 );
               })}
@@ -135,37 +101,41 @@ export default function Hand({
     );
   }
 
-  // Standard player hand (declarer uses the same trump-left alternating-color suit order as dummy)
-  const displayCards = isDeclarer ? sortCardsBySuitOrder(cards, trumpSuit) : cards;
+  // Standard player hand:
+  // Always alternate suit colors so red suits and black suits are clearly separated.
+  // Declarer puts trump suit on the left (matching dummy); other hands use alternating S-H-C-D.
+  const displayCards = sortCardsBySuitOrder(cards, isDeclarer ? trumpSuit : 'NT');
 
   return (
-    <div className="hand-container">
-      {displayCards.map((card, idx) => {
-        const isRed = card.suit === 'H' || card.suit === 'D';
-        const isPlayable = isMyTurn && legalPlays.some((c) => c.id === card.id);
+    <div className="hand-container player-hand-scroll">
+      <div className="player-hand-fan">
+        {displayCards.map((card, idx) => {
+          const isRed = card.suit === 'H' || card.suit === 'D';
+          const isPlayable = isMyTurn && legalPlays.some((c) => c.id === card.id);
+          const isNewSuit = idx > 0 && displayCards[idx - 1].suit !== card.suit;
 
-        return (
-          <div
-            key={card.id}
-            className={`card-item ${isRed ? 'card-red' : 'card-black'} ${isPlayable ? 'playable' : 'disabled'}`}
-            style={{
-              marginLeft: idx === 0 ? 0 : '-28px',
-              zIndex: idx + 1
-            }}
-            onClick={() => {
-              if (isPlayable && onPlayCard) {
-                onPlayCard(card.id);
-              }
-            }}
-          >
-            <div className="card-top">
-              <span className="card-rank">{card.name}</span>
-              <span className="card-suit-sm">{SUIT_SYMBOLS[card.suit]}</span>
+          return (
+            <div
+              key={card.id}
+              className={`card-item player-card ${isRed ? 'card-red' : 'card-black'} ${isPlayable ? 'playable' : 'disabled'} ${isNewSuit ? 'new-suit-gap' : ''}`}
+              style={{
+                zIndex: idx + 1
+              }}
+              onClick={() => {
+                if (isPlayable && onPlayCard) {
+                  onPlayCard(card.id);
+                }
+              }}
+            >
+              <div className="card-top">
+                <span className="card-rank">{card.name}</span>
+                <span className="card-suit-sm">{SUIT_SYMBOLS[card.suit]}</span>
+              </div>
+              <div className="card-center-suit">{SUIT_SYMBOLS[card.suit]}</div>
             </div>
-            <div className="card-center-suit">{SUIT_SYMBOLS[card.suit]}</div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }
